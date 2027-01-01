@@ -751,7 +751,10 @@ async function loadData() {
   } catch (e) { console.warn('data load failed', e); }
 }
 const CFG = window.__CONFIG__ || {};
-const API_KEY = () => (CFG.apiKey || (store.data.settings && store.data.settings.apiKey) || '');
+const API_KEY = () => {
+  const k = (CFG.apiKey || (store.data.settings && store.data.settings.apiKey) || '').trim();
+  return k.length >= 20 ? k : '';
+};
 const CHAT_MODELS = CFG.chatModels || [CFG.chatModel || 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
 const TTS_MODELS = CFG.ttsModels || [CFG.ttsModel || 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
 const TTS_MODEL = TTS_MODELS[0];
@@ -924,12 +927,13 @@ const Mentor = {
     if (e === 'nokey') return 'مفيش مفتاح Gemini محفوظ. افتح ⚙ والصق المفتاح في خانة «مفتاح Gemini».';
     if (e === 'off') return 'المينتور الحي متقفل من الإعدادات. افتح ⚙ وشغّل «المينتور الحي (Gemini)».';
     if (e === 'empty') return 'الموديل رد فاضي. جرّب تاني بعد لحظة.';
-    if (/403|400|API_KEY|PERMISSION|INVALID/i.test(e)) return 'المفتاح مرفوض من جوجل (' + e + '). راجع المفتاح في ⚙ — غالبًا منسوخ ناقص أو ملغي.';
-    if (/429|RESOURCE/i.test(e)) return 'حد الاستخدام اليومي خلص على المفتاح ده (' + e + '). استنى شوية أو استخدم مفتاح تاني.';
-    if (/404/i.test(e)) return 'الموديل مش متاح للمفتاح ده (' + e + ').';
-    if (/50[0-9]/.test(e)) return 'سيرفرات جوجل مشغولة دلوقتي (' + e + '). جرّب بعد دقيقة.';
-    if (/network|Failed|abort/i.test(e)) return 'الطلب مخرجش للنت (' + e + '). اتأكد من الاتصال.';
-    return e ? ('الرد فشل (' + e + ').') : '';
+    if (/403|400|API_KEY|PERMISSION|INVALID/i.test(e)) return 'المفتاح مرفوض من جوجل. راجع المفتاح في ⚙ — غالبًا منسوخ ناقص أو ملغي.';
+    if (/429|RESOURCE/i.test(e)) return 'حد الاستخدام اليومي خلص على المفتاح ده. استنى شوية أو استخدم مفتاح تاني.';
+    if (/404/i.test(e)) return 'الموديل مش متاح للمفتاح ده.';
+    if (/50[0-9]/.test(e)) return 'سيرفرات جوجل مشغولة دلوقتي. جرّب بعد دقيقة.';
+    if (/timeout/i.test(e)) return 'الطلب اتأخر أكتر من ١٥ ثانية. النت ضعيف — جرّب تاني.';
+    if (/network|Failed|abort/i.test(e)) return 'الطلب مخرجش للنت. اتأكد من الاتصال.';
+    return 'الرد مش راضي يوصل. جرّب تاني.';
   },
   async ask(lesson, userText, context) {
     this.lastError = '';
