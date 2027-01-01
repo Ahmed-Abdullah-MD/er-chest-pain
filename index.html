@@ -501,6 +501,11 @@ body{
 .webToggle{width:100%;margin-bottom:10px;background:rgba(20,34,48,.9);border:1px solid rgba(90,140,170,.25);
   color:var(--ink2);border-radius:11px;padding:9px 11px;font-family:inherit;font-size:12px;font-weight:600}
 .webToggle.on{border-color:rgba(61,214,176,.5);color:#bff5e6;background:rgba(20,60,52,.5)}
+#game{padding-top:calc(17vh + env(safe-area-inset-top))}
+#sceneWrap{height:18vh}
+.heartStrip{padding:3px 8px;margin-bottom:4px}
+.heartSvg{width:46px;height:34px}
+.heartLegend{font-size:8.5px;line-height:1.35}
 
 </style>
 </head>
@@ -1102,10 +1107,10 @@ const Scene = {
   camNow: { p: [0, 1.55, 3.7], l: [0, 1.15, -1] },
   focus(kind) {
     const presets = {
-      room:    { p: [0.05, 1.42, 2.55], l: [0.15, 1.10, -1.45] },
-      patient: { p: [0.42, 1.30, 1.35], l: [0.02, 1.02, -1.35] },
-      monitor: { p: [1.05, 1.52, 0.30], l: [1.24, 1.40, -1.10] },
-      wide:    { p: [-0.85, 1.85, 4.05], l: [0.25, 1.05, -1.30] }
+      room:    { p: [0.08, 1.34, 2.05], l: [0.10, 1.05, -1.40] },
+      patient: { p: [0.34, 1.26, 1.05], l: [0.02, 1.00, -1.30] },
+      monitor: { p: [0.92, 1.44, 0.12], l: [1.22, 1.40, -1.08] },
+      wide:    { p: [-0.62, 1.62, 3.15], l: [0.18, 1.02, -1.25] }
     };
     this.camTarget = presets[kind] || presets.room;
   },
