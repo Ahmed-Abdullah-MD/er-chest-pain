@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#05090f">
 <title>عصام — غرفة الطوارئ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#05090f; --panel:#0d1621; --panel2:#121e2c; --line:#1d2c3d;
@@ -236,10 +239,211 @@ body.exam .vitalsBar .vit{border-color:#3a1f1c}
   background:rgba(30,42,56,.9);border:1px solid #2a3c50;color:#e8f0f8;font-size:18px}
 .imageBox img{cursor:zoom-in}
 
+/* ============================================================
+   POLISH LAYER — typography, depth, and the new UI pieces
+   ============================================================ */
+:root{
+  --acc:#3dd6b0; --acc2:#22a98c; --accGlow:rgba(61,214,176,.35);
+  --ink:#eaf2f9; --ink2:#b9cbdb; --dim:#8ba0b4;
+  --panel:#0c1620; --panel2:#101d29; --line:#1b2b3a;
+  --r:16px; --r2:14px;
+}
+body{
+  font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,-apple-system,"Noto Naskh Arabic",Tahoma,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:0;
+}
+.brandTitle,.hudTitle,.stageTitle,.lessonName,.mentorName{letter-spacing:-.2px}
+.clock,.score,.vit .v,.bigScore,.cost{font-family:"Rubik","IBM Plex Sans Arabic",monospace;font-variant-numeric:tabular-nums}
+
+#sceneWrap{height:34vh}
+#sceneWrap:after{height:96px;background:linear-gradient(180deg,rgba(5,9,15,0),rgba(5,9,15,.72) 55%,#060c12)}
+#sceneWrap.examScene #vignette{background:
+  radial-gradient(120% 80% at 50% 10%, rgba(120,20,15,.30), transparent 62%),
+  radial-gradient(100% 100% at 50% 100%, rgba(0,0,0,.88), rgba(0,0,0,.3) 60%)}
+.screen{
+  background:linear-gradient(180deg,rgba(6,12,18,0) 0%,rgba(6,12,18,.45) 20%,rgba(6,12,18,.94) 30%,#060c12 35%);
+  padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));
+  max-width:620px;margin:0 auto;
+}
+
+/* in-app browser bar */
+#openInApp{
+  position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;
+  background:linear-gradient(180deg,#2a1a0e,#1a1008);border:1px solid #6a4a1e;border-radius:16px;
+  padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.6)
+}
+#openInApp.hidden{display:none}
+.oiaText{font-size:13px;line-height:1.7;color:#f2dfbf;margin-bottom:9px}
+.oiaRow{display:flex;gap:8px}
+.oiaBtn{flex:1;background:linear-gradient(180deg,#f0b94b,#d99b22);color:#1a1206;border:0;
+  border-radius:12px;padding:10px;font-family:inherit;font-weight:700;font-size:13.5px}
+.oiaBtn.ghost{background:transparent;border:1px solid #6a4a1e;color:#f2dfbf;font-weight:600}
+.oiaBtn:active{transform:scale(.98)}
+
+/* header + hud */
+.iconBtn{background:rgba(17,28,40,.85);border:1px solid rgba(90,130,160,.22);border-radius:13px;
+  backdrop-filter:blur(8px);transition:transform .12s,border-color .12s}
+.iconBtn:active{transform:scale(.94)}
+.hud{gap:8px}
+.hudTitle{font-size:13.5px;font-weight:700;color:var(--ink)}
+.hudStage{font-size:11px;color:var(--dim);margin-top:2px}
+.clock{background:rgba(10,20,30,.8);border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:13px}
+.score{font-size:13px;font-weight:700;color:var(--acc)}
+
+/* vitals */
+.vitalsBar{gap:6px;margin:8px 0 10px}
+.vit{background:linear-gradient(180deg,rgba(20,33,46,.95),rgba(12,22,32,.95));
+  border:1px solid rgba(90,130,160,.18);border-radius:12px;padding:6px 8px;min-width:0;flex:1}
+.vit .k{font-size:9.5px;letter-spacing:.4px;color:var(--dim);text-transform:uppercase}
+.vit .v{font-size:14px;font-weight:600;margin-top:1px}
+.vit.warn{border-color:#6b5420;background:linear-gradient(180deg,#241c0c,#171106)}
+.vit.warn .v{color:#f2c65a}
+.vit.bad{border-color:#6d2a24;background:linear-gradient(180deg,#2a1310,#1a0b09)}
+.vit.bad .v{color:#ff7a68}
+
+/* stage card */
+.playArea{padding-top:2px}
+.stageCard{
+  background:linear-gradient(180deg,#0e1a25 0%,#0a141d 100%);
+  border:1px solid rgba(90,140,170,.16);border-radius:var(--r);padding:14px;
+  box-shadow:0 12px 30px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.03)
+}
+.stageTitle{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.stageTitle:before{content:'';width:3px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--acc),var(--acc2))}
+.brief{font-size:13.5px;line-height:1.9;color:var(--ink2)}
+.question{font-size:14px;font-weight:600;margin:14px 0 10px;color:#fff;line-height:1.7}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{
+  text-align:right;background:linear-gradient(180deg,rgba(19,32,45,.95),rgba(13,23,33,.95));
+  border:1px solid rgba(90,130,160,.2);border-radius:var(--r2);
+  padding:13px 14px;color:var(--ink);font-family:inherit;font-size:13.5px;line-height:1.65;
+  transition:transform .1s,border-color .15s,background .15s
+}
+.opt:active{transform:scale(.985)}
+.opt.good{border-color:#2e7d5c;background:linear-gradient(180deg,#0f2a20,#0b1d16);color:#c8f5df}
+.opt.bad{border-color:#7d322a;background:linear-gradient(180deg,#2a1210,#1b0b09);color:#ffc9c0}
+.opt.dead{opacity:.45}
+
+/* feedback */
+.feedback{
+  margin-top:12px;background:linear-gradient(180deg,#0f1c27,#0b151e);
+  border:1px solid rgba(90,140,170,.18);border-right:3px solid var(--acc);
+  border-radius:14px;padding:12px 13px
+}
+.fbHead{font-size:13.5px;font-weight:700;margin-bottom:6px}
+.fbHead.good{color:#6ee7b7}
+.fbBody{font-size:13px;line-height:1.85;color:var(--ink2)}
+.fbSource{font-size:10.5px;color:var(--dim);margin-top:8px;line-height:1.6}
+.fbActions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.fbActions .primaryBtn,.fbActions .ghostBtn{flex:1 1 120px}
+
+/* buttons */
+.primaryBtn{
+  background:linear-gradient(180deg,#46d9b3,#22a98c);color:#04150f;border:0;border-radius:13px;
+  padding:12px 16px;font-family:inherit;font-weight:700;font-size:13.5px;
+  box-shadow:0 8px 20px rgba(35,180,150,.22);transition:transform .1s
+}
+.primaryBtn:active{transform:scale(.98)}
+.ghostBtn{
+  background:rgba(18,30,42,.85);border:1px solid rgba(90,130,160,.22);color:var(--ink);
+  border-radius:13px;padding:11px 14px;font-family:inherit;font-weight:600;font-size:13px
+}
+.ghostBtn.small{padding:8px 12px;font-size:12px}
+.ghostBtn:active{transform:scale(.98)}
+
+/* mentor dock */
+.mentorDock{
+  background:linear-gradient(180deg,rgba(10,18,26,.97),rgba(7,13,19,.99));
+  border-top:1px solid rgba(90,140,170,.16);
+  box-shadow:0 -12px 30px rgba(0,0,0,.5);
+  backdrop-filter:blur(10px);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom))
+}
+.mentorBubble{background:rgba(16,28,40,.9);border:1px solid rgba(90,140,170,.16);border-radius:14px;padding:9px 11px}
+.mentorLine{font-size:12.5px;line-height:1.75;color:#cfe0ee}
+.mentorName.small{font-size:10.5px;color:var(--dim);letter-spacing:.3px}
+.avatar{border-radius:13px;background:linear-gradient(160deg,#2c6a83,#123241);border:1px solid #35768c}
+.mic{width:42px;height:42px;border-radius:14px;background:rgba(20,34,48,.95)}
+.mic.rec{background:linear-gradient(180deg,#e2564a,#b83a30);border-color:#ff8b7d;box-shadow:0 0 0 0 rgba(226,86,74,.6);animation:pulseRec 1.2s infinite}
+@keyframes pulseRec{0%{box-shadow:0 0 0 0 rgba(226,86,74,.55)}70%{box-shadow:0 0 0 12px rgba(226,86,74,0)}100%{box-shadow:0 0 0 0 rgba(226,86,74,0)}}
+.mic.off{opacity:.45}
+.askRow{margin-top:8px;gap:8px}
+.askRow input{
+  background:#0a141f;border:1px solid rgba(90,130,160,.22);border-radius:12px;padding:11px 12px;
+  color:var(--ink);font-family:inherit;font-size:13px
+}
+.askRow input:focus{outline:none;border-color:var(--acc)}
+.askRow2{gap:8px;margin-top:8px}
+.consultBtn{
+  background:rgba(16,28,40,.9);border:1px solid rgba(90,140,170,.2);border-radius:12px;
+  color:var(--ink);font-family:inherit;font-size:11.5px;font-weight:600;padding:10px 8px
+}
+.consultBtn.labBtn{border-color:rgba(61,214,176,.35);color:#bff5e6}
+
+/* overlays + consult */
+.overlay{background:rgba(3,6,10,.82);backdrop-filter:blur(6px)}
+.consultBox{
+  background:linear-gradient(180deg,#0e1a25,#0a141d);border:1px solid rgba(90,140,170,.2);
+  border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+  max-height:86vh;overflow-y:auto
+}
+.consultBox h3{font-size:14px;font-weight:700;margin:0 0 10px}
+.consultNote{font-size:11.5px;line-height:1.7;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.consultNote.ok{background:rgba(35,160,130,.12);border:1px solid rgba(61,214,176,.3);color:#a9f0dc}
+.consultNote.warn{background:rgba(200,120,40,.12);border:1px solid rgba(226,150,60,.32);color:#f5d3a3}
+.cq{margin-bottom:8px;border:1px solid rgba(90,130,160,.18);border-radius:12px;overflow:hidden;background:rgba(14,24,34,.8)}
+.cq button{width:100%;text-align:right;background:transparent;border:0;color:var(--ink);
+  font-family:inherit;font-size:13px;padding:11px 12px;font-weight:600}
+.cq .a{display:none;font-size:12.5px;line-height:1.8;color:var(--ink2);padding:0 12px 12px}
+.cq.open .a{display:block}
+.cqEmpty{font-size:12.5px;color:var(--dim);line-height:1.8;padding:6px 2px 10px}
+.consultAskRow{margin-top:10px}
+
+/* sheets */
+.sheetInner{background:linear-gradient(180deg,#0e1a25,#0a141d);border-top:1px solid rgba(90,140,170,.2);
+  border-radius:20px 20px 0 0;padding:18px 15px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+.sheetInner h3{font-size:15px;font-weight:700}
+.row{border-bottom:1px solid rgba(90,130,160,.12);font-size:12.5px;color:var(--ink2)}
+.keyRow{display:flex;align-items:center;gap:9px;margin:2px 0 6px;flex-wrap:wrap}
+.keyStatus{font-size:11.5px;line-height:1.6;color:var(--dim);flex:1 1 100%}
+.keyStatus.ok{color:#6ee7b7}
+.keyStatus.bad{color:#ff9a8c}
+.sheetNote{font-size:10.5px;color:var(--dim);line-height:1.7}
+
+/* home */
+.lessonItem{background:linear-gradient(180deg,#0e1a25,#0a141d);border:1px solid rgba(90,140,170,.16);
+  border-radius:var(--r);padding:13px;margin-bottom:10px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.lessonItem.ready{border-color:rgba(61,214,176,.3)}
+.lessonName{font-size:14px;font-weight:700}
+.lessonDesc{font-size:12px;color:var(--dim);line-height:1.75;margin:5px 0 10px}
+.lessonTag{font-size:10px;border-radius:8px;padding:3px 7px;background:rgba(255,255,255,.06);color:var(--dim)}
+.lessonTag.ready{background:rgba(61,214,176,.14);color:#8df0d5}
+.lessonBtn{width:100%;background:linear-gradient(180deg,#46d9b3,#22a98c);color:#04150f;border:0;
+  border-radius:12px;padding:11px;font-family:inherit;font-weight:700;font-size:13px}
+.lessonBtn[disabled]{background:rgba(255,255,255,.05);color:var(--dim);font-weight:600}
+.modeBtn{border-radius:12px;font-family:inherit;font-weight:600;font-size:12.5px;padding:9px 12px;
+  background:rgba(16,28,40,.9);border:1px solid rgba(90,140,170,.2);color:var(--ink2)}
+.modeBtn.active{background:linear-gradient(180deg,#46d9b3,#22a98c);color:#04150f;border-color:transparent;font-weight:700}
+.modeHint{font-size:11px;color:var(--dim);line-height:1.7}
+.mentorCard{background:linear-gradient(180deg,rgba(14,26,37,.95),rgba(9,17,24,.95));
+  border:1px solid rgba(90,140,170,.16);border-radius:var(--r);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.examBanner{background:linear-gradient(180deg,#3a1512,#250d0b);border:1px solid #6d2a24;color:#ffb4a8;
+  border-radius:12px;padding:8px 11px;font-size:11.5px;font-weight:600;text-align:center}
+.heartStrip{background:rgba(10,18,26,.9);border:1px solid rgba(90,140,170,.16);border-radius:14px}
+
 </style>
 </head>
 <body>
 <div id="sceneWrap"><canvas id="scene"></canvas><div id="vignette"></div></div>
+
+<div id="openInApp" class="hidden">
+  <div class="oiaText">إنت فاتح اللعبة جوه متصفح تيليجرام — المايك مش هيشتغل هنا.</div>
+  <div class="oiaRow">
+    <button id="oiaChrome" class="oiaBtn">افتح في كروم</button>
+    <button id="oiaCopy" class="oiaBtn ghost">انسخ اللينك</button>
+  </div>
+</div>
 
 <!-- ============ HOME ============ -->
 <section id="home" class="screen show">
@@ -358,8 +562,13 @@ body.exam .vitalsBar .vit{border-color:#3a1f1c}
 
   <div class="overlay hidden" id="consultOverlay">
     <div class="consultBox">
-      <h3>٣ أسئلة للاستشاري — كل سؤال بيخصم ٥ من الدرجة</h3>
+      <h3>اسأل الاستشاري — كل سؤال بيخصم ٥ من الدرجة</h3>
+      <div class="consultNote" id="consultNote"></div>
       <div id="consultList"></div>
+      <div class="askRow consultAskRow">
+        <input id="consultAsk" type="text" placeholder="أو اكتب سؤالك هنا…" autocomplete="off">
+        <button id="consultSend" class="iconBtn">↑</button>
+      </div>
       <button id="btnCloseConsult" class="ghostBtn">قفل</button>
     </div>
   </div>
@@ -404,6 +613,10 @@ body.exam .vitalsBar .vit{border-color:#3a1f1c}
       <input id="keyInput" type="password" placeholder="الصق المفتاح هنا — بيتحفظ على جهازك بس"
         style="background:#0a141f;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);font-family:inherit">
     </label>
+    <div class="keyRow">
+      <button id="btnTestKey" class="ghostBtn small">اختبر المفتاح</button>
+      <span id="keyStatus" class="keyStatus"></span>
+    </div>
     <div class="sheetNote">لو النت قطع، اللعبة تكمّل بردود معدّة مسبقًا لكل قرار.</div>
     <button id="btnCloseSettings" class="primaryBtn">تمام</button>
   </div>
@@ -451,8 +664,9 @@ async function loadData() {
 }
 const CFG = window.__CONFIG__ || {};
 const API_KEY = () => (CFG.apiKey || (store.data.settings && store.data.settings.apiKey) || '');
-const CHAT_MODELS = CFG.chatModels || [CFG.chatModel || 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite'];
-const TTS_MODEL = CFG.ttsModel || 'gemini-2.5-flash-preview-tts';
+const CHAT_MODELS = CFG.chatModels || [CFG.chatModel || 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
+const TTS_MODELS = CFG.ttsModels || [CFG.ttsModel || 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
+const TTS_MODEL = TTS_MODELS[0];
 const TTS_VOICE = CFG.voice || 'Sadaltager';
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
@@ -614,13 +828,28 @@ const Mentor = {
       '=== نهاية المحتوى ==='
     ].join('\n');
   },
+  lastError: '',
+  reason() {
+    const e = this.lastError;
+    if (e === 'nokey') return 'مفيش مفتاح Gemini محفوظ. افتح ⚙ والصق المفتاح في خانة «مفتاح Gemini».';
+    if (e === 'off') return 'المينتور الحي متقفل من الإعدادات. افتح ⚙ وشغّل «المينتور الحي (Gemini)».';
+    if (e === 'empty') return 'الموديل رد فاضي. جرّب تاني بعد لحظة.';
+    if (/403|400|API_KEY|PERMISSION|INVALID/i.test(e)) return 'المفتاح مرفوض من جوجل (' + e + '). راجع المفتاح في ⚙ — غالبًا منسوخ ناقص أو ملغي.';
+    if (/429|RESOURCE/i.test(e)) return 'حد الاستخدام اليومي خلص على المفتاح ده (' + e + '). استنى شوية أو استخدم مفتاح تاني.';
+    if (/404/i.test(e)) return 'الموديل مش متاح للمفتاح ده (' + e + ').';
+    if (/50[0-9]/.test(e)) return 'سيرفرات جوجل مشغولة دلوقتي (' + e + '). جرّب بعد دقيقة.';
+    if (/network|Failed|abort/i.test(e)) return 'الطلب مخرجش للنت (' + e + '). اتأكد من الاتصال.';
+    return e ? ('الرد فشل (' + e + ').') : '';
+  },
   async ask(lesson, userText, context) {
-    if (!store.data.settings.live || !API_KEY()) return null;
+    this.lastError = '';
+    if (!API_KEY()) { this.lastError = 'nokey'; return null; }
+    if (store.data.settings.live === false) { this.lastError = 'off'; return null; }
     const sys = this.systemPrompt(lesson) + (context ? '\n\nسياق اللحظة الحالية: ' + context : '');
     const body = {
       systemInstruction: { parts: [{ text: sys }] },
       contents: this.history.concat([{ role: 'user', parts: [{ text: userText }] }]),
-      generationConfig: { temperature: 0.6, maxOutputTokens: 420, topP: 0.95 }
+      generationConfig: { temperature: 0.6, maxOutputTokens: 900, topP: 0.95 }
     };
     for (const model of CHAT_MODELS) {
       const ctrl = new AbortController();
@@ -628,20 +857,26 @@ const Mentor = {
       try {
         const r = await fetch(API + model + ':generateContent', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY() },
           body: JSON.stringify(body), signal: ctrl.signal
         });
         clearTimeout(to);
-        if (!r.ok) { if (r.status >= 500 || r.status === 429) continue; throw new Error('http ' + r.status); }
+        if (!r.ok) {
+          let tag = 'http ' + r.status;
+          try { const j2 = await r.json(); if (j2.error && j2.error.status) tag += ' ' + j2.error.status; } catch (e2) {}
+          this.lastError = tag;
+          if (r.status >= 500 || r.status === 429 || r.status === 404) continue;
+          break;
+        }
         const j = await r.json();
         const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
         const text = parts.map(p => p.text || '').join('').trim();
-        if (!text) continue;
+        if (!text) { this.lastError = 'empty'; continue; }
         this.history.push({ role: 'user', parts: [{ text: userText }] });
         this.history.push({ role: 'model', parts: [{ text }] });
         if (this.history.length > 12) this.history = this.history.slice(-12);
         return text;
-      } catch (e) { clearTimeout(to); }
+      } catch (e) { clearTimeout(to); if (!this.lastError) this.lastError = String(e && e.name === 'AbortError' ? 'timeout' : e).slice(0, 80); }
     }
     return null;
   },
@@ -665,21 +900,29 @@ const Mentor = {
     const ctrl = new AbortController();
     const to = setTimeout(() => ctrl.abort(), 15000);
     try {
-      const r = await fetch(API + TTS_MODEL + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } }
-          }
-        }), signal: ctrl.signal
-      });
+      let j = null;
+      for (const model of TTS_MODELS) {
+        const r = await fetch(API + model + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY() },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } }
+            }
+          }), signal: ctrl.signal
+        });
+        if (!r.ok) { this.lastTtsError = 'tts http ' + r.status; continue; }
+        j = await r.json();
+        const inl0 = j.candidates && j.candidates[0] && j.candidates[0].content &&
+          j.candidates[0].content.parts && j.candidates[0].content.parts[0] &&
+          j.candidates[0].content.parts[0].inlineData;
+        if (inl0 && inl0.data) break;
+        this.lastTtsError = 'no audio from ' + model;
+      }
       clearTimeout(to);
-      if (!r.ok) { if (r.status === 429) { await new Promise(z => setTimeout(z, 4000)); return this._tts(text); } throw new Error('tts ' + r.status); }
-      const j = await r.json();
-      const inl = j.candidates && j.candidates[0] && j.candidates[0].content &&
+      const inl = j && j.candidates && j.candidates[0] && j.candidates[0].content &&
         j.candidates[0].content.parts && j.candidates[0].content.parts[0] &&
         j.candidates[0].content.parts[0].inlineData;
       if (!inl || !inl.data) throw new Error('no audio');
@@ -768,19 +1011,76 @@ const S = {
 
 /* ---------------- three.js scene ---------------- */
 const Scene = {
-  ready: false, renderer: null, scene: null, camera: null, t: 0,
+  ready: false, renderer: null, scene: null, camera: null, t: 0, mode: 'learn',
   camTarget: { p: [0, 1.55, 3.7], l: [0, 1.15, -1] },
   camNow: { p: [0, 1.55, 3.7], l: [0, 1.15, -1] },
   focus(kind) {
     const presets = {
-      room:   { p: [0.15, 1.32, 2.35], l: [0.35, 1.12, -1.45] },
-      patient:{ p: [0.45, 1.28, 1.55], l: [0.05, 1.05, -1.55] },
-      monitor:{ p: [1.15, 1.45, 0.45], l: [1.22, 1.38, -1.15] },
-      wide:   { p: [-0.6, 1.8, 4.3], l: [0.2, 1.0, -1.3] }
+      room:    { p: [0.05, 1.42, 2.55], l: [0.15, 1.10, -1.45] },
+      patient: { p: [0.42, 1.30, 1.35], l: [0.02, 1.02, -1.35] },
+      monitor: { p: [1.05, 1.52, 0.30], l: [1.24, 1.40, -1.10] },
+      wide:    { p: [-0.85, 1.85, 4.05], l: [0.25, 1.05, -1.30] }
     };
     this.camTarget = presets[kind] || presets.room;
   },
   monCanvas: null, monCtx: null, monTex: null, ecg: [], phase: 0, stElev: 0,
+  lights: {},
+
+  tex(kind) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const x = c.getContext('2d');
+    if (kind === 'floor') {
+      x.fillStyle = '#1a2b36'; x.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+        x.fillStyle = (i + j) % 2 ? '#20333f' : '#1c2d38';
+        x.fillRect(i * 128 + 2, j * 128 + 2, 124, 124);
+      }
+      x.strokeStyle = 'rgba(10,18,24,.9)'; x.lineWidth = 3;
+      for (let k = 0; k <= 256; k += 128) {
+        x.beginPath(); x.moveTo(k, 0); x.lineTo(k, 256); x.stroke();
+        x.beginPath(); x.moveTo(0, k); x.lineTo(256, k); x.stroke();
+      }
+      for (let n = 0; n < 900; n++) {
+        x.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.035) + ')';
+        x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+    } else if (kind === 'wall') {
+      x.fillStyle = '#22323c'; x.fillRect(0, 0, 256, 256);
+      for (let n = 0; n < 1400; n++) {
+        x.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.02) + ')';
+        x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+      x.strokeStyle = 'rgba(8,16,22,.35)'; x.lineWidth = 2;
+      for (let k = 0; k <= 256; k += 64) { x.beginPath(); x.moveTo(0, k); x.lineTo(256, k); x.stroke(); }
+    } else if (kind === 'sheet') {
+      x.fillStyle = '#dfe9f0'; x.fillRect(0, 0, 256, 256);
+      for (let n = 0; n < 1200; n++) {
+        x.fillStyle = 'rgba(120,150,170,' + (Math.random() * 0.09) + ')';
+        x.fillRect(Math.random() * 256, Math.random() * 256, 3, 1);
+      }
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  },
+
+  box(w, h, d, mat, x, y, z, parent) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || this.scene).add(m);
+    return m;
+  },
+  tube(points, r, mat, parent) {
+    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+    const g = new THREE.TubeGeometry(curve, 40, r, 8, false);
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = true;
+    (parent || this.scene).add(m);
+    return m;
+  },
+
   init() {
     if (typeof THREE === 'undefined') return;
     const canvas = $('scene');
@@ -790,107 +1090,285 @@ const Scene = {
       document.getElementById('sceneWrap').classList.add('noWebGL');
       return;
     }
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
-    this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x05090f);
-    this.scene.fog = new THREE.Fog(0x05090f, 4, 12);
+    const R = this.renderer;
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    R.setSize(window.innerWidth, window.innerHeight, false);
+    if ('outputColorSpace' in R && THREE.SRGBColorSpace) R.outputColorSpace = THREE.SRGBColorSpace;
+    if ('toneMapping' in R) { R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; }
+    R.shadowMap.enabled = true;
+    R.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 60);
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x070d13);
+    this.scene.fog = new THREE.Fog(0x070d13, 4.5, 13);
+
+    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.05, 60);
     this.camera.position.set(0, 1.55, 3.7);
     this.camera.lookAt(0, 1.15, -1);
 
-    const amb = new THREE.AmbientLight(0x7fa6c2, 2.4);
-    this.scene.add(new THREE.HemisphereLight(0xbfe6ff, 0x1a2733, 1.3));
+    /* ---- lighting ---- */
+    const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x16232c, 1.15);
+    this.scene.add(hemi);
+    const amb = new THREE.AmbientLight(0x8fb4cc, 0.55);
     this.scene.add(amb);
-    const l1 = new THREE.PointLight(0xd6f0ff, 6.5, 16, 2); l1.position.set(-1.6, 2.9, 0.6); this.scene.add(l1);
-    const l2 = new THREE.PointLight(0x66b8e0, 4.0, 14, 2); l2.position.set(2.2, 2.6, -1.6); this.scene.add(l2);
 
-    // ceiling light strips
-    for (let i = -1; i <= 1; i += 2) {
-      const strip = new THREE.Mesh(
-        new THREE.BoxGeometry(2.4, 0.05, 0.18),
-        new THREE.MeshBasicMaterial({ color: 0xbfe8ff })
-      );
-      strip.position.set(0, 3.05, i * 1.1);
-      this.scene.add(strip);
-    }
+    const key = new THREE.SpotLight(0xeaf6ff, 26, 12, 1.05, 0.55, 1.6);
+    key.position.set(-1.3, 3.05, 1.4);
+    key.target.position.set(0.1, 0.85, -1.3);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+    key.shadow.bias = -0.0012;
+    this.scene.add(key); this.scene.add(key.target);
 
-    // floor
+    const fill = new THREE.PointLight(0x7fc4e8, 5.2, 11, 2);
+    fill.position.set(2.6, 2.5, -0.4); this.scene.add(fill);
+
+    const warm = new THREE.PointLight(0xffd9a8, 2.6, 8, 2);
+    warm.position.set(-3.0, 2.2, -1.9); this.scene.add(warm);
+
+    this.lights = { hemi, amb, key, fill, warm, red: null };
+
+    /* ---- room shell ---- */
+    const floorTex = this.tex('floor'); floorTex.repeat.set(6, 6);
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(20, 20),
-      new THREE.MeshStandardMaterial({ color: 0x16242f, roughness: 0.9, metalness: 0.05 })
+      new THREE.PlaneGeometry(14, 14),
+      new THREE.MeshStandardMaterial({ map: floorTex, color: 0xb9ccd8, roughness: 0.28, metalness: 0.12 })
     );
-    floor.rotation.x = -Math.PI / 2; this.scene.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; this.scene.add(floor);
 
-    // back + side walls
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1c3040, roughness: 0.95 });
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.2), wallMat);
-    back.position.set(0, 2.1, -3.2); this.scene.add(back);
-    const left = new THREE.Mesh(new THREE.PlaneGeometry(12, 4.2), wallMat);
-    left.rotation.y = Math.PI / 2; left.position.set(-4.4, 2.1, 0); this.scene.add(left);
-    const right = new THREE.Mesh(new THREE.PlaneGeometry(12, 4.2), wallMat);
-    right.rotation.y = -Math.PI / 2; right.position.set(4.4, 2.1, 0); this.scene.add(right);
+    const wallTex = this.tex('wall'); wallTex.repeat.set(4, 1.6);
+    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, color: 0xa8c0ce, roughness: 0.85, metalness: 0.02 });
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.4), wallMat);
+    back.position.set(0, 1.7, -3.35); back.receiveShadow = true; this.scene.add(back);
+    const left = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.4), wallMat);
+    left.rotation.y = Math.PI / 2; left.position.set(-4.3, 1.7, -0.4); left.receiveShadow = true; this.scene.add(left);
+    const right = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.4), wallMat);
+    right.rotation.y = -Math.PI / 2; right.position.set(4.3, 1.7, -0.4); right.receiveShadow = true; this.scene.add(right);
 
-    // bed
-    const bedG = new THREE.Group();
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.16, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0x25333f, metalness: 0.5, roughness: 0.5 }));
-    frame.position.y = 0.62; bedG.add(frame);
-    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.16, 2.1),
-      new THREE.MeshStandardMaterial({ color: 0xc3d6e2, roughness: 0.8 }));
-    mattress.position.y = 0.78; bedG.add(mattress);
-    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.4),
-      new THREE.MeshStandardMaterial({ color: 0xcdd9e2, roughness: 0.9 }));
-    pillow.position.set(0, 0.9, -0.75); bedG.add(pillow);
-    for (const [x, z] of [[-0.45, -0.95], [0.45, -0.95], [-0.45, 0.95], [0.45, 0.95]]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.62, 8),
-        new THREE.MeshStandardMaterial({ color: 0x3a4a58, metalness: 0.7, roughness: 0.35 }));
-      leg.position.set(x, 0.31, z); bedG.add(leg);
+    // skirting + dado rail
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x2b4453, roughness: 0.5, metalness: 0.3 });
+    this.box(11, 0.14, 0.06, trimMat, 0, 0.07, -3.3);
+    this.box(0.06, 0.1, 11, trimMat, -4.27, 1.05, -0.4);
+    this.box(11, 0.05, 0.05, trimMat, 0, 1.05, -3.31);
+
+    // ceiling
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(11, 11),
+      new THREE.MeshStandardMaterial({ color: 0x18262f, roughness: 0.95 }));
+    ceil.rotation.x = Math.PI / 2; ceil.position.y = 3.3; this.scene.add(ceil);
+    for (const z of [-1.6, 1.0]) {
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0xdff2ff, emissive: 0xbfe6ff, emissiveIntensity: 1.5, roughness: 0.4 }));
+      panel.rotation.x = Math.PI / 2; panel.position.set(-0.2, 3.27, z); this.scene.add(panel);
+      const pl = new THREE.PointLight(0xdcf2ff, 4.5, 8, 2);
+      pl.position.set(-0.2, 3.0, z); this.scene.add(pl);
     }
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2f4557, roughness: 0.8 });
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.2, 0.9), bodyMat);
-    torso.position.set(0, 0.95, 0.05); bedG.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshStandardMaterial({ color: 0xc9a48a, roughness: 0.7 }));
-    head.position.set(0, 0.98, -0.62); bedG.add(head);
-    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 0.85), bodyMat);
-    legs.position.set(0, 0.92, 0.92); bedG.add(legs);
-    bedG.position.set(0, 0, -1.35); this.scene.add(bedG);
 
-    // monitor on stand
+    /* ---- bed ---- */
+    const bed = new THREE.Group();
+    const steel = new THREE.MeshStandardMaterial({ color: 0x9fb0bd, metalness: 0.85, roughness: 0.32 });
+    const darkSteel = new THREE.MeshStandardMaterial({ color: 0x3c4c59, metalness: 0.75, roughness: 0.45 });
+    this.box(1.12, 0.1, 2.26, darkSteel, 0, 0.62, 0, bed);
+    this.box(1.02, 0.02, 2.16, steel, 0, 0.68, 0, bed);
+    const sheetTex = this.tex('sheet'); sheetTex.repeat.set(2, 3);
+    const mattress = this.box(1.0, 0.18, 2.1,
+      new THREE.MeshStandardMaterial({ map: sheetTex, color: 0xe9f2f7, roughness: 0.92 }), 0, 0.78, 0, bed);
+    // blanket over legs
+    this.box(1.02, 0.1, 1.0,
+      new THREE.MeshStandardMaterial({ color: 0x7fb6c9, roughness: 0.95 }), 0, 0.9, 0.55, bed);
+    const pillow = this.box(0.66, 0.13, 0.38,
+      new THREE.MeshStandardMaterial({ color: 0xf2f8fb, roughness: 0.95 }), 0, 0.93, -0.76, bed);
+    pillow.rotation.x = -0.08;
+    // head & foot boards
+    this.box(1.12, 0.5, 0.06, darkSteel, 0, 0.95, -1.14, bed);
+    this.box(1.12, 0.42, 0.06, darkSteel, 0, 0.9, 1.14, bed);
+    // side rails
+    for (const sx of [-0.56, 0.56]) {
+      const rail = new THREE.Group();
+      const bar1 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 10), steel);
+      bar1.rotation.x = Math.PI / 2; bar1.position.y = 1.02; rail.add(bar1);
+      const bar2 = bar1.clone(); bar2.position.y = 0.86; rail.add(bar2);
+      for (const zz of [-0.45, 0.45]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.26, 8), steel);
+        post.position.set(0, 0.92, zz); rail.add(post);
+      }
+      rail.position.set(sx, 0, -0.1); bed.add(rail);
+    }
+    // legs + wheels
+    for (const [x, z] of [[-0.48, -0.98], [0.48, -0.98], [-0.48, 0.98], [0.48, 0.98]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 10), steel);
+      leg.position.set(x, 0.32, z); leg.castShadow = true; bed.add(leg);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 14), darkSteel);
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(x, 0.055, z); bed.add(wheel);
+    }
+    bed.position.set(0, 0, -1.3);
+    this.scene.add(bed);
+
+    /* ---- patient ---- */
+    const pt = new THREE.Group();
+    const skin = new THREE.MeshStandardMaterial({ color: 0xc79a7e, roughness: 0.72 });
+    const gown = new THREE.MeshStandardMaterial({ color: 0x8fb6c4, roughness: 0.9 });
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.52, 8, 16), gown);
+    torso.rotation.x = Math.PI / 2; torso.position.set(0, 0.94, 0.02); torso.castShadow = true; pt.add(torso);
+    const headM = new THREE.Mesh(new THREE.SphereGeometry(0.115, 22, 18), skin);
+    headM.position.set(0, 0.99, -0.72); headM.scale.set(1, 1.08, 1.12); headM.castShadow = true; pt.add(headM);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.117, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x2b2320, roughness: 0.95 }));
+    hair.position.copy(headM.position); hair.position.y += 0.012; pt.add(hair);
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.42, 6, 12), gown);
+      arm.rotation.x = Math.PI / 2; arm.rotation.z = sx * 0.06;
+      arm.position.set(sx * 0.235, 0.92, -0.16); arm.castShadow = true; pt.add(arm);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), skin);
+      hand.position.set(sx * 0.245, 0.9, 0.12); pt.add(hand);
+    }
+    const legsM = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.5, 6, 12), gown);
+    legsM.rotation.x = Math.PI / 2; legsM.position.set(0, 0.94, 0.75); pt.add(legsM);
+    // oxygen mask
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      new THREE.MeshStandardMaterial({ color: 0xdff2fa, transparent: true, opacity: 0.55, roughness: 0.25 }));
+    mask.position.set(0, 0.985, -0.6); mask.rotation.x = Math.PI * 0.5; pt.add(mask);
+    // ECG electrodes
+    const elecMat = new THREE.MeshStandardMaterial({ color: 0xe8eef2, roughness: 0.6 });
+    const wireMat = new THREE.MeshStandardMaterial({ color: 0x2f3a44, roughness: 0.85 });
+    for (const [ex, ez] of [[-0.11, -0.16], [0.11, -0.16], [0.02, 0.16]]) {
+      const el = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12), elecMat);
+      el.position.set(ex, 1.04, ez); pt.add(el);
+      this.tube([[ex, 1.04, ez], [ex * 1.4, 1.0, ez - 0.1], [ex * 1.9 + 0.3, 0.95, -0.5], [1.18, 1.2, -0.95]], 0.006, wireMat, pt);
+    }
+    pt.position.set(0, 0, -1.3);
+    this.scene.add(pt);
+
+    /* ---- oxygen wall outlet + tubing ---- */
+    const outlet = this.box(0.26, 0.18, 0.06, new THREE.MeshStandardMaterial({ color: 0x2f5f6f, metalness: 0.6, roughness: 0.4 }), -1.9, 1.55, -3.3);
+    const oxTube = new THREE.MeshStandardMaterial({ color: 0x9fd7e8, roughness: 0.5 });
+    this.tube([[-1.9, 1.55, -3.26], [-1.6, 1.35, -2.6], [-1.2, 1.15, -2.1], [-0.5, 1.02, -1.95], [0, 1.0, -1.92], [0, 1.0, -1.9]], 0.012, oxTube);
+
+    /* ---- monitor ---- */
     this.monCanvas = document.createElement('canvas');
     this.monCanvas.width = 512; this.monCanvas.height = 300;
     this.monCtx = this.monCanvas.getContext('2d');
     this.monTex = new THREE.CanvasTexture(this.monCanvas);
-    const monBody = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.56, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0x1a232c, metalness: 0.4, roughness: 0.6 }));
+    const monGroup = new THREE.Group();
+    const body = this.box(0.9, 0.58, 0.075,
+      new THREE.MeshStandardMaterial({ color: 0x18222b, metalness: 0.45, roughness: 0.55 }), 0, 0, 0, monGroup);
+    const bezel = this.box(0.84, 0.52, 0.01,
+      new THREE.MeshStandardMaterial({ color: 0x0b1116, roughness: 0.8 }), 0, 0, 0.042, monGroup);
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.46),
       new THREE.MeshBasicMaterial({ map: this.monTex }));
-    screen.position.z = 0.045;
-    const monGroup = new THREE.Group();
-    monGroup.add(monBody); monGroup.add(screen);
-    monGroup.position.set(1.25, 1.42, -1.15);
-    monGroup.rotation.y = -0.55;
+    screen.position.z = 0.05; monGroup.add(screen);
+    monGroup.position.set(1.24, 1.42, -1.12);
+    monGroup.rotation.y = -0.52;
     this.scene.add(monGroup);
-    const monGlow = new THREE.PointLight(0x2b8fbe, 0.9, 3, 2);
-    monGlow.position.set(1.25, 1.42, -0.9); this.scene.add(monGlow);
+    // stand
+    const standMat = new THREE.MeshStandardMaterial({ color: 0x8d9aa6, metalness: 0.8, roughness: 0.35 });
+    this.box(0.06, 0.75, 0.06, standMat, 1.24, 1.05, -1.18);
+    const arm = this.box(0.06, 0.06, 0.3, standMat, 1.24, 1.44, -1.22);
+    this.box(0.5, 0.03, 0.5, standMat, 1.24, 0.68, -1.18);
+    for (const [dx, dz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), standMat);
+      w.rotation.z = Math.PI / 2; w.position.set(1.24 + dx, 0.05, -1.18 + dz); this.scene.add(w);
+    }
+    const monGlow = new THREE.PointLight(0x2f9ecb, 1.6, 3.4, 2);
+    monGlow.position.set(1.18, 1.42, -0.85); this.scene.add(monGlow);
+    this.lights.monGlow = monGlow;
 
-    // IV pole
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.9, 8),
-      new THREE.MeshStandardMaterial({ color: 0x8b9aa6, metalness: 0.8, roughness: 0.3 }));
-    pole.position.set(-1.2, 0.95, -1.3); this.scene.add(pole);
-    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 0.06),
-      new THREE.MeshStandardMaterial({ color: 0xd8eef7, transparent: true, opacity: 0.6, roughness: 0.2 }));
-    bag.position.set(-1.2, 1.75, -1.3); this.scene.add(bag);
+    /* ---- IV pole + line ---- */
+    const ivMat = new THREE.MeshStandardMaterial({ color: 0xa9b7c2, metalness: 0.85, roughness: 0.28 });
+    const iv = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.95, 10), ivMat);
+    iv.position.set(-1.16, 0.98, -1.3); iv.castShadow = true; this.scene.add(iv);
+    const ivTop = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 8, 20, Math.PI), ivMat);
+    ivTop.rotation.y = Math.PI / 2; ivTop.position.set(-1.16, 1.95, -1.3); this.scene.add(ivTop);
+    for (let a = 0; a < 4; a++) {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 8), ivMat);
+      foot.rotation.z = Math.PI / 2; foot.rotation.y = a * Math.PI / 2;
+      foot.position.set(-1.16 + Math.cos(a * Math.PI / 2) * 0.13, 0.04, -1.3 + Math.sin(a * Math.PI / 2) * 0.13);
+      this.scene.add(foot);
+    }
+    const bagMat = new THREE.MeshPhysicalMaterial({ color: 0xd9f0fa, transparent: true, opacity: 0.42, roughness: 0.15, metalness: 0, transmission: 0.5 });
+    const bag = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.24, 16), bagMat);
+    bag.position.set(-1.16, 1.72, -1.3); this.scene.add(bag);
+    const dripMat = new THREE.MeshStandardMaterial({ color: 0xc9e6f2, roughness: 0.35, transparent: true, opacity: 0.75 });
+    const drip = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.08, 12), dripMat);
+    drip.position.set(-1.16, 1.54, -1.3); this.scene.add(drip);
+    this.tube([[-1.16, 1.5, -1.3], [-1.05, 1.25, -1.22], [-0.75, 1.05, -1.1], [-0.45, 0.98, -1.02]], 0.008, dripMat);
 
-    // small chair silhouette
-    const chair = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5),
-      new THREE.MeshStandardMaterial({ color: 0x16222d, roughness: 0.9 }));
-    chair.position.set(2.3, 0.28, -2.2); this.scene.add(chair);
+    /* ---- defibrillator cart ---- */
+    const cart = new THREE.Group();
+    this.box(0.52, 0.06, 0.44, darkSteel, 0, 0.72, 0, cart);
+    this.box(0.46, 0.5, 0.4, new THREE.MeshStandardMaterial({ color: 0x22303a, metalness: 0.3, roughness: 0.7 }), 0, 0.45, 0, cart);
+    this.box(0.34, 0.24, 0.12, new THREE.MeshStandardMaterial({ color: 0x1b2730, metalness: 0.4, roughness: 0.5 }), 0, 0.9, -0.06, cart);
+    const defibScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.16),
+      new THREE.MeshBasicMaterial({ color: 0x2ea87a }));
+    defibScreen.position.set(0, 0.9, 0.012); cart.add(defibScreen);
+    for (const sx of [-0.12, 0.12]) {
+      const paddle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.09, 12),
+        new THREE.MeshStandardMaterial({ color: 0xcfd9e0, metalness: 0.5, roughness: 0.4 }));
+      paddle.position.set(sx, 0.79, 0.1); cart.add(paddle);
+    }
+    cart.position.set(2.15, 0, -0.35); cart.rotation.y = -0.4;
+    this.scene.add(cart);
+
+    /* ---- curtain rail + fabric ---- */
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x93a3ae, metalness: 0.7, roughness: 0.4 });
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 7.4, 10), railMat);
+    rail.rotation.z = Math.PI / 2; rail.position.set(0, 2.55, -2.75); this.scene.add(rail);
+    const curtainMat = new THREE.MeshStandardMaterial({ color: 0x7fa8b8, roughness: 0.95, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+    for (const cx of [-2.6, 2.5]) {
+      const g = new THREE.PlaneGeometry(1.5, 1.9, 14, 1);
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setZ(i, Math.sin(pos.getX(i) * 7) * 0.035);
+      }
+      g.computeVertexNormals();
+      const cu = new THREE.Mesh(g, curtainMat);
+      cu.position.set(cx, 1.6, -2.72); this.scene.add(cu);
+    }
+
+    /* ---- extras: stool, sharps bin, wall clock, door ---- */
+    const stoolTop = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 18),
+      new THREE.MeshStandardMaterial({ color: 0x2b3a45, roughness: 0.7 }));
+    stoolTop.position.set(-1.9, 0.62, -0.3); stoolTop.castShadow = true; this.scene.add(stoolTop);
+    const stoolPost = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 10), ivMat);
+    stoolPost.position.set(-1.9, 0.31, -0.3); this.scene.add(stoolPost);
+
+    this.box(0.26, 0.36, 0.26, new THREE.MeshStandardMaterial({ color: 0xb4402f, roughness: 0.7 }), 2.9, 0.18, -2.5);
+    const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.16, 26),
+      new THREE.MeshStandardMaterial({ color: 0xe9f2f7, roughness: 0.8 }));
+    clockFace.position.set(1.9, 2.5, -3.32); this.scene.add(clockFace);
+    this.clockHand = this.box(0.012, 0.1, 0.004, new THREE.MeshStandardMaterial({ color: 0x22303a }), 1.9, 2.54, -3.31);
+    const doorFrame = this.box(1.0, 2.1, 0.08, new THREE.MeshStandardMaterial({ color: 0x33454f, metalness: 0.4, roughness: 0.6 }), 3.4, 1.05, -3.3);
+    const doorGlow = new THREE.PointLight(0xffe3bd, 2.2, 5, 2);
+    doorGlow.position.set(3.4, 1.6, -2.7); this.scene.add(doorGlow);
+
+    /* ---- exam mode emergency light ---- */
+    const red = new THREE.PointLight(0xff3b25, 0, 9, 2);
+    red.position.set(0, 2.9, 0.6); this.scene.add(red);
+    this.lights.red = red;
 
     this.ready = true;
+    this.setMode(this.mode);
     this.loop();
   },
+
+  setMode(m) {
+    this.mode = (m === 'exam') ? 'exam' : 'learn';
+    if (!this.lights.key) return;
+    const exam = this.mode === 'exam';
+    this.lights.key.intensity = exam ? 12 : 26;
+    this.lights.hemi.intensity = exam ? 0.55 : 1.15;
+    this.lights.amb.intensity = exam ? 0.3 : 0.55;
+    this.lights.fill.intensity = exam ? 2.2 : 5.2;
+    if (this.lights.warm) this.lights.warm.intensity = exam ? 0.6 : 2.6;
+    if (this.scene && this.scene.fog) {
+      this.scene.fog.near = exam ? 3.4 : 4.5;
+      this.scene.fog.far = exam ? 10 : 13;
+    }
+    if (this.lights.red) this.lights.red.intensity = exam ? 3.2 : 0;
+    const wrap = document.getElementById('sceneWrap');
+    if (wrap) wrap.classList.toggle('examScene', exam);
+  },
+
   resize() {
     if (!this.renderer) return;
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -902,16 +1380,20 @@ const Scene = {
     if (!this.ready) return;
     requestAnimationFrame(() => this.loop());
     this.t += 0.016;
-    const k = 0.045;
+    const k = 0.05;
     for (let i = 0; i < 3; i++) {
       this.camNow.p[i] += (this.camTarget.p[i] - this.camNow.p[i]) * k;
       this.camNow.l[i] += (this.camTarget.l[i] - this.camNow.l[i]) * k;
     }
     this.camera.position.set(
-      this.camNow.p[0] + Math.sin(this.t * 0.35) * 0.05,
-      this.camNow.p[1] + Math.sin(this.t * 0.6) * 0.01,
+      this.camNow.p[0] + Math.sin(this.t * 0.33) * 0.045,
+      this.camNow.p[1] + Math.sin(this.t * 0.57) * 0.012,
       this.camNow.p[2]);
     this.camera.lookAt(this.camNow.l[0], this.camNow.l[1], this.camNow.l[2]);
+    if (this.mode === 'exam' && this.lights.red) {
+      this.lights.red.intensity = 2.4 + Math.abs(Math.sin(this.t * 2.2)) * 3.4;
+    }
+    if (this.clockHand) this.clockHand.rotation.z = -this.t * 0.05;
     this.drawMonitor();
     this.renderer.render(this.scene, this.camera);
   },
@@ -1105,6 +1587,7 @@ function startLesson(id, mode) {
   Mentor.history = [];
   show('game');
   document.body.classList.toggle('exam', S.mode === 'exam');
+  Scene.setMode(S.mode);
   $('examBanner').classList.toggle('hidden', S.mode !== 'exam');
   $('mentorDock').classList.toggle('hidden', S.mode === 'exam');
   $('heartStrip').classList.toggle('hidden', S.mode === 'exam');
@@ -1402,21 +1885,40 @@ function finishAll() {
 /* ---------------- ask consultant ---------------- */
 function openConsult() {
   const st = S.lesson.stages[S.stageIndex];
-  if (!st || st.kind === 'history') return;
+  if (!st) return;
   const list = $('consultList');
   const best = (st.options || []).find(o => o.verdict === 'best');
   const others = (st.options || []).filter(o => o !== best).slice(0, 2);
   const qs = [];
   if (best) qs.push({ q: 'ليه «' + best.label + '» هو الصح؟', a: best.explain });
   others.forEach(o => qs.push({ q: 'ليه «' + o.label + '» غلط؟', a: o.explain }));
-  list.innerHTML = qs.map((x, i) =>
-    `<div class="cq" data-i="${i}"><button>${x.q}</button><div class="a">${x.a}</div></div>`).join('');
+  list.innerHTML = qs.length ? qs.map((x, i) =>
+    `<div class="cq" data-i="${i}"><button>${x.q}</button><div class="a">${x.a}</div></div>`).join('')
+    : '<div class="cqEmpty">المرحلة دي مفيش فيها اختيارات — اكتب سؤالك تحت وأنا أرد.</div>';
   list.querySelectorAll('.cq').forEach(el => el.querySelector('button').addEventListener('click', () => {
     if (!el.classList.contains('open')) {
       el.classList.add('open');
       S.score -= 5; S.usedConsult++; paintClock();
     }
   }));
+  const note = $('consultNote');
+  if (note) {
+    const bad = !API_KEY() || Mentor.lastError;
+    note.className = 'consultNote' + (bad ? ' warn' : ' ok');
+    note.textContent = !API_KEY()
+      ? 'الاستشاري الحي مش متوصل — مفيش مفتاح Gemini. الأجوبة اللي تحت من الكتاب مباشرة.'
+      : (Mentor.lastError ? ('الحي رد بخطأ: ' + Mentor.reason()) : 'الاستشاري الحي متوصل وجاهز.');
+  }
+  const send = $('consultSend'), inp = $('consultAsk');
+  if (send && inp) {
+    send.onclick = () => {
+      const v = inp.value.trim(); if (!v) return;
+      inp.value = ''; S.score -= 5; S.usedConsult++; paintClock();
+      $('consultOverlay').classList.add('hidden');
+      askMentor(v);
+    };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); send.onclick(); } };
+  }
   $('consultOverlay').classList.remove('hidden');
 }
 
@@ -1435,7 +1937,7 @@ function openJustify() {
     const st = S.lesson.stages[S.stageIndex] || {};
     const reply = await Mentor.ask(S.lesson, 'ده تبريري للقرار: ' + v + '. صحّح التبرير نفسه، مش القرار.',
       'المرحلة: ' + (st.title || '') + ' | السؤال: ' + (st.question || ''));
-    const out = reply || 'مش قادر أرد دلوقتي. لو النت رجع هسمعك.';
+    const out = reply || ((Mentor.reason() || 'مش قادر أرد دلوقتي.') + ' لو النت رجع هسمعك.');
     Mentor.say(out, { force: true });
   });
 }
@@ -1461,26 +1963,54 @@ async function askMentor(text) {
   const reply = await Mentor.ask(S.lesson, text, ctx);
   if (reply) Mentor.say(reply, { force: true });
   else {
+    const why = Mentor.reason();
     const b2 = (st.options || []).find(o => o.verdict === 'best');
-    Mentor.say(b2 ? ('مش قادر أرد دلوقتي. اللي أعرفه من الكتاب: ' + b2.explain.slice(0, 180))
-      : 'مش قادر أرد دلوقتي. النت قطع، واللعبة مكمّلة بالردود المعدّة.', { force: true });
+    Mentor.say((why ? why + ' ' : '') + (b2 ? ('اللي أعرفه من الكتاب: ' + b2.explain.slice(0, 200)) : 'اللعبة مكمّلة بالردود المعدّة.'), { force: true });
   }
 }
 
 /* ---------------- mic ---------------- */
 let recog = null, recording = false;
+function inAppBrowser() {
+  const ua = navigator.userAgent || '';
+  if (/Telegram|FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|Twitter/i.test(ua)) return true;
+  if (/; wv\)/.test(ua) && /Android/i.test(ua)) return true;
+  return false;
+}
+function setupOpenInApp() {
+  const bar = $('openInApp');
+  if (!bar || !inAppBrowser()) return;
+  bar.classList.remove('hidden');
+  const url = location.origin + location.pathname;
+  const chrome = $('oiaChrome');
+  if (chrome) chrome.onclick = () => {
+    const ua = navigator.userAgent || '';
+    const bare = url.replace(/^https?:\/\//, '');
+    location.href = /Android/i.test(ua)
+      ? ('intent://' + bare + '#Intent;scheme=https;package=com.android.chrome;end')
+      : ('googlechrome://' + bare);
+  };
+  const copy = $('oiaCopy');
+  if (copy) copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); copy.textContent = 'اتنسخ ✓'; }
+    catch (e) { copy.textContent = url; }
+  };
+}
 function initMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const btn = $('btnMic');
   const insecure = location.protocol === 'file:';
-  if (!SR || insecure) {
+  const inApp = inAppBrowser();
+  if (!SR || insecure || inApp) {
     btn.classList.add('off');
     btn.setAttribute('aria-disabled', 'true');
-    btn.title = insecure ? 'المايك محتاج نسخة أونلاين' : 'المتصفح مش بيدعم المايك';
+    btn.title = insecure ? 'المايك محتاج نسخة أونلاين' : inApp ? 'افتح الصفحة في كروم عشان المايك' : 'المتصفح مش بيدعم المايك';
     btn.addEventListener('click', () => {
       mentorSay(insecure
         ? 'المايك مش بيشتغل في النسخة اللي على الموبايل (كروم بيمنعه على الملفات). اكتب سؤالك هنا وأنا هرد.'
-        : 'المتصفح ده مش بيدعم المايك. اكتب سؤالك وأنا هرد.', { force: true });
+        : inApp
+          ? 'إنت فاتح اللعبة جوه متصفح تيليجرام، والمتصفح ده بيمنع المايك. اضغط «افتح في كروم» فوق، أو اكتب سؤالك هنا.'
+          : 'المتصفح ده مش بيدعم المايك. اكتب سؤالك وأنا هرد.', { force: true });
     });
     return;
   }
@@ -1489,14 +2019,17 @@ function initMic() {
   recog.interimResults = true;
   recog.maxAlternatives = 1;
   recog.continuous = false;
-  recog.onstart = () => { recording = true; btn.classList.add('rec'); };
-  recog.onend = () => { recording = false; btn.classList.remove('rec'); };
+  recog.onstart = () => { recording = true; btn.classList.add('rec'); $('askInput').placeholder = 'بتسمعك… اتكلم'; };
+  recog.onend = () => { recording = false; btn.classList.remove('rec'); $('askInput').placeholder = 'اسأل الاستشاري…'; };
   recog.onerror = (e) => {
-    recording = false; btn.classList.remove('rec');
+    recording = false; btn.classList.remove('rec'); $('askInput').placeholder = 'اسأل الاستشاري…';
     const code = (e && e.error) || '';
-    const msg = code === 'not-allowed' ? 'المايك مرفوض. من إعدادات كروم اسمح للموقع بالمايك، أو اكتب سؤالك.'
-      : code === 'no-speech' ? 'مسمعتش حاجة. جرّب تاني أو اكتب.'
-      : 'المايك مش راضي يشتغل. اكتب اللي عايزه.';
+    const msg = code === 'not-allowed' || code === 'service-not-allowed'
+        ? 'المايك مرفوض من المتصفح. دوس على القفل 🔒 جنب اللينك في كروم ← Microphone ← Allow، وبعدين دوس المايك تاني.'
+      : code === 'no-speech' ? 'مسمعتش حاجة. دوس المايك تاني واتكلم على طول.'
+      : code === 'audio-capture' ? 'مفيش مايك متاح للمتصفح. اتأكد إن المايك شغال في التليفون.'
+      : code === 'network' ? 'التعرف على الكلام محتاج نت، والنت واقف.'
+      : 'المايك مش راضي يشتغل (' + code + '). اكتب اللي عايزه.';
     mentorSay(msg, { force: true });
   };
   recog.onresult = (e) => {
@@ -1504,13 +2037,36 @@ function initMic() {
     $('askInput').value = t;
     if (e.results[0].isFinal) askMentor(t);
   };
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     Audio2.init(); Audio2.resume();
-    try { recording ? recog.stop() : recog.start(); } catch (e) {}
+    if (recording) { try { recog.stop(); } catch (e) {} return; }
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+        st.getTracks().forEach(t => t.stop());
+      }
+    } catch (err) {
+      mentorSay('المتصفح مش سايب المايك (' + (err && err.name || 'denied') + '). دوس على القفل 🔒 جنب اللينك ← Microphone ← Allow، وبعدين جرّب تاني.', { force: true });
+      return;
+    }
+    try { recog.start(); } catch (e) { try { recog.stop(); recog.start(); } catch (e2) {} }
   });
 }
 
 /* ---------------- settings sheet ---------------- */
+async function testKey() {
+  const st = $('keyStatus');
+  if (st) { st.className = 'keyStatus'; st.textContent = 'بجرّب المفتاح…'; }
+  const r = await Mentor.ask({ mentorKnowledge: '' }, 'قول كلمة واحدة: تمام', '');
+  if (r) {
+    if (st) { st.className = 'keyStatus ok'; st.textContent = 'المفتاح شغال ✓ — الاستشاري الحي بيرد'; }
+    mentorSay('المفتاح شغال. اسألني أي حاجة.', { force: true });
+  } else {
+    if (st) { st.className = 'keyStatus bad'; st.textContent = Mentor.reason(); }
+    mentorSay(Mentor.reason(), { force: true });
+  }
+  return !!r;
+}
 function bindSettings() {
   const s = store.data.settings;
   $('volVoice').value = s.voiceVol;
@@ -1522,9 +2078,11 @@ function bindSettings() {
     $('keyInput').value = s.apiKey || '';
     $('keyInput').addEventListener('change', e => {
       s.apiKey = (e.target.value || '').trim(); store.save();
-      mentorSay(s.apiKey ? 'المفتاح اتحفظ على الجهاز. المينتور الحي شغال.' : 'المفتاح اتشال. هرد بالردود الجاهزة.', { force: true });
+      mentorSay(s.apiKey ? 'المفتاح اتحفظ على الجهاز. بجربه دلوقتي…' : 'المفتاح اتشال. هرد بالردود الجاهزة.', { force: true });
+      if (s.apiKey) testKey();
     });
   }
+  if ($('btnTestKey')) $('btnTestKey').onclick = () => testKey();
   $('volVoice').addEventListener('input', e => { s.voiceVol = +e.target.value; store.save(); Audio2.applyVolumes(); });
   $('volSfx').addEventListener('input', e => { s.sfxVol = +e.target.value; store.save(); Audio2.applyVolumes(); });
   $('chkAmbient').addEventListener('change', e => {
@@ -1606,6 +2164,7 @@ function boot() {
   }));
 
   $('btnSettings').addEventListener('click', () => $('settingsSheet').classList.remove('hidden'));
+  setupOpenInApp();
   $('btnCloseSettings').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
   $('btnNotebook').addEventListener('click', openNotebook);
   $('btnCloseNotebook').addEventListener('click', () => $('notebookSheet').classList.add('hidden'));
