@@ -540,6 +540,30 @@ body{
 }
 .imgCap .srcLink{color:var(--acc);text-decoration:none;font-weight:600}
 
+/* ---------- gamification ---------- */
+.dash{display:flex;gap:8px;margin:10px 0 8px}
+.dashTile{flex:1;background:linear-gradient(180deg,rgba(18,32,45,.95),rgba(11,20,29,.95));
+  border:1px solid rgba(90,140,170,.18);border-radius:14px;padding:9px 8px;text-align:center}
+.dashTile .dk{font-size:9.5px;color:var(--dim);letter-spacing:.3px}
+.dashTile .dv{font-size:19px;font-weight:800;color:var(--acc);line-height:1.2;font-family:"Rubik",sans-serif}
+.dashTile .ds{font-size:9px;color:#6f8496}
+.badgeStrip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.badgeStrip::-webkit-scrollbar{display:none}
+.badge{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:11px;
+  border:1px solid rgba(90,140,170,.18);background:rgba(14,24,34,.85);font-size:10.5px;color:#9fb4c7}
+.badge.got{border-color:rgba(61,214,176,.45);background:linear-gradient(180deg,rgba(20,60,52,.7),rgba(12,36,31,.7));color:#bff5e6}
+.badge.locked{opacity:.55}
+.badge .bi{font-size:13px}
+.lessonMeta{margin:0 0 8px}
+.bestChip{font-size:10.5px;color:#8df0d5;background:rgba(61,214,176,.12);border:1px solid rgba(61,214,176,.28);
+  border-radius:8px;padding:3px 8px;display:inline-block}
+.bestChip.dim{color:var(--dim);background:rgba(255,255,255,.04);border-color:rgba(90,140,170,.18)}
+.rewardRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 14px}
+.rwItem{font-size:11.5px;padding:5px 10px;border-radius:10px;background:rgba(61,214,176,.12);
+  border:1px solid rgba(61,214,176,.3);color:#bff5e6;font-weight:600}
+.rwItem.best{background:rgba(226,180,60,.14);border-color:rgba(226,180,60,.35);color:#f5d9a0}
+.rwItem.badge{background:rgba(120,160,220,.14);border-color:rgba(120,160,220,.35);color:#cfe0ff}
+
 </style>
 </head>
 <body>
@@ -579,6 +603,13 @@ body{
     <button class="modeBtn" data-mode="exam">وضع امتحان</button>
   </div>
   <div class="modeHint" id="modeHint">شرح بعد كل قرار، ووقت مريّح.</div>
+
+  <div class="dash" id="dash">
+    <div class="dashTile"><div class="dk">🔥 الستريك</div><div class="dv" id="dashStreak">0</div><div class="ds">يوم ورا بعض</div></div>
+    <div class="dashTile"><div class="dk">XP</div><div class="dv" id="dashXp">0</div><div class="ds">نقطة خبرة</div></div>
+    <div class="dashTile"><div class="dk">حالات</div><div class="dv" id="dashDone">0</div><div class="ds">خلصتها</div></div>
+  </div>
+  <div class="badgeStrip" id="badgeStrip"></div>
 
   <div class="lessonList" id="lessonList"></div>
 
@@ -712,6 +743,7 @@ body{
 <section id="report" class="screen">
   <h2 id="reportTitle">النتيجة</h2>
   <div class="bigScore" id="bigScore">0</div>
+  <div class="rewardRow" id="rewardRow"></div>
   <div class="reportGrid" id="reportGrid"></div>
   <div class="reportErrors" id="reportErrors"></div>
   <div class="reportActions">
@@ -795,7 +827,8 @@ const now = () => Date.now();
 const KEY = 'cpg.v1';
 const store = {
   data: { settings: { voiceVol: 1, sfxVol: 0.7, ambient: true, mute: false, live: true, webSearch: false },
-          errors: [], progress: {}, sessions: [] },
+          errors: [], progress: {}, sessions: [],
+          xp: 0, streak: 0, lastDay: '', best: {}, done: 0, badges: [] },
   load() {
     try { const raw = localStorage.getItem(KEY); if (raw) Object.assign(this.data, JSON.parse(raw)); }
     catch (e) { /* private mode / sandboxed */ }
@@ -2003,6 +2036,41 @@ function renderNight() {
 function nightNext() { S.nightIndex++; renderNight(); }
 
 /* ---------------- finish ---------------- */
+/* ---------------- gamification ---------------- */
+const BADGES = [
+  { id: 'first', name: 'أول حالة', desc: 'خلّصت حالة كاملة', icon: '🎯', test: c => c.done >= 1 },
+  { id: 'clean', name: 'بلا أخطاء', desc: 'حالة كاملة من غير خطأ واحد', icon: '💎', test: c => c.errors === 0 && c.done >= 1 },
+  { id: 'streak3', name: '٣ أيام ورا بعض', desc: 'لعبت ٣ أيام متتالية', icon: '🔥', test: c => c.streak >= 3 },
+  { id: 'expert', name: 'خبير الألم الصدري', desc: 'جبت ١٨٠ نقطة أو أكتر', icon: '🩺', test: c => c.score >= 180 },
+  { id: 'exam', name: 'امتحان ناجح', desc: 'خلّصت حالة في وضع الامتحان', icon: '📝', test: c => c.mode === 'exam' },
+  { id: 'curious', name: 'فضولي', desc: 'سألت الاستشاري ٣ مرات في حالة', icon: '🔍', test: c => c.consult >= 3 }
+];
+const todayStr = () => new Date().toISOString().slice(0, 10);
+function bumpStreak() {
+  const d = store.data, t = todayStr();
+  if (d.lastDay === t) return d.streak;
+  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  d.streak = (d.lastDay === y) ? (d.streak || 0) + 1 : 1;
+  d.lastDay = t;
+  return d.streak;
+}
+function gamify(ctx) {
+  const d = store.data;
+  d.done = (d.done || 0) + 1;
+  const xp = Math.max(0, Math.round(ctx.score)) + (ctx.errors === 0 ? 20 : 0) + (ctx.mode === 'exam' ? 15 : 0);
+  d.xp = (d.xp || 0) + xp;
+  d.best = d.best || {};
+  const prev = d.best[S.lesson.id] || 0;
+  if (ctx.score > prev) d.best[S.lesson.id] = Math.round(ctx.score);
+  bumpStreak();
+  d.badges = d.badges || [];
+  const fresh = [];
+  const state = { done: d.done, errors: ctx.errors, streak: d.streak, score: ctx.score, mode: ctx.mode, consult: ctx.consult };
+  BADGES.forEach(b => { if (!d.badges.includes(b.id) && b.test(state)) { d.badges.push(b.id); fresh.push(b); } });
+  store.save();
+  return { xp, fresh, best: d.best[S.lesson.id] || 0, isBest: ctx.score > prev };
+}
+
 function finishAll() {
   if (S.clockTimer) clearInterval(S.clockTimer);
   Audio2.stopMonitor(); Audio2.alarm(false);
@@ -2012,6 +2080,14 @@ function finishAll() {
   show('report');
   $('reportTitle').textContent = S.lesson.titleAr + ' — النتيجة';
   $('bigScore').textContent = Math.max(0, Math.round(S.score));
+  const g = gamify({ score: S.score, errors: S.errors.length, mode: S.mode, consult: S.usedConsult || 0 });
+  const rw = $('rewardRow');
+  if (rw) {
+    rw.innerHTML = '<div class="rwItem">+' + g.xp + ' XP</div>' +
+      (g.isBest ? '<div class="rwItem best">أحسن نتيجة ليك</div>' : '') +
+      '<div class="rwItem">أحسن نتيجة: ' + g.best + '</div>' +
+      (g.fresh.length ? g.fresh.map(b => '<div class="rwItem badge">' + b.icon + ' ' + b.name + '</div>').join('') : '');
+  }
   const axes = [['التشخيص', 'diagnosis'], ['الجرعات', 'doses'], ['التوقيت', 'timing'], ['ترتيب الخطوات', 'sequence']];
   $('reportGrid').innerHTML = axes.map(([label, k]) => {
     const [c, t] = S.stats[k];
@@ -2308,6 +2384,17 @@ function exportLog() {
 
 /* ---------------- home render ---------------- */
 function renderHome() {
+  const d = store.data;
+  if ($('dashStreak')) $('dashStreak').textContent = d.streak || 0;
+  if ($('dashXp')) $('dashXp').textContent = d.xp || 0;
+  if ($('dashDone')) $('dashDone').textContent = d.done || 0;
+  if ($('badgeStrip')) {
+    $('badgeStrip').innerHTML = BADGES.map(b => {
+      const got = (d.badges || []).includes(b.id);
+      return '<div class="badge ' + (got ? 'got' : 'locked') + '" title="' + b.desc + '">' +
+        '<span class="bi">' + (got ? b.icon : '🔒') + '</span><span class="bn">' + b.name + '</span></div>';
+    }).join('');
+  }
   const box = $('lessonList');
   box.innerHTML = (MANIFEST.lessons || []).map(l => {
     const ready = l.status === 'ready' && LESSONS[l.id];
@@ -2317,7 +2404,8 @@ function renderHome() {
         <div class="lessonTag ${ready ? 'ready' : ''}">${ready ? 'جاهز' : 'قيد العمل'}</div>
       </div>
       <div class="lessonDesc">${l.desc || ''}</div>
-      ${ready ? `<button class="lessonBtn" data-lesson="${l.id}">ابدأ المستوى</button>`
+      ${ready ? `<div class="lessonMeta">${(d.best && d.best[l.id]) ? ('<span class="bestChip">أحسن نتيجة: ' + d.best[l.id] + '</span>') : '<span class="bestChip dim">لسه مخلصتوش</span>'}</div>
+        <button class="lessonBtn" data-lesson="${l.id}">${(d.best && d.best[l.id]) ? 'العب تاني' : 'ابدأ المستوى'}</button>`
               : `<button class="lessonBtn" disabled>هيتفتح بعد المستوى اللي قبله</button>`}
     </div>`;
   }).join('');
