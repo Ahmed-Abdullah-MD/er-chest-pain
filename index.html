@@ -1681,7 +1681,19 @@ async function submitOrder() {
   mentorSay(live || (allOk ? 'تمام. الأمر ماشي.' : 'ناقصك حاجة في الأمر.'), { force: true });
 }
 
-async function start() { await loadData(); boot(); }
+async function start() {
+  await loadData();
+  // مفتاح يجي في الـfragment (مش بيتبعت للسيرفر) — يتخزن على الجهاز ويتشال من اللينك
+  try {
+    const m = (location.hash || '').match(/[#&]k=([^&]+)/);
+    if (m && m[1]) {
+      const k = decodeURIComponent(m[1]).trim();
+      if (k) { store.data.settings.apiKey = k; store.save(); }
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch (e) {}
+  boot();
+}
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
 else start();
 
