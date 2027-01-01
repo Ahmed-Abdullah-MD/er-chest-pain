@@ -522,6 +522,11 @@ body{
 #home .brandSub{color:#b9cbdb}
 #home .mentorCard{backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(12,22,33,.92),rgba(8,15,22,.94))}
 #home .modeRow{margin-top:2px}
+.mentorBubble .mentorLine{max-height:96px;overflow-y:auto}
+.nbTag{display:inline-block;font-size:10px;background:rgba(226,150,60,.16);border:1px solid rgba(226,150,60,.35);
+  color:#f5d3a3;border-radius:7px;padding:2px 7px;margin:3px 0}
+.nbItem .m.good{color:#8df0d5}
+.labItem button{white-space:nowrap}
 
 </style>
 </head>
@@ -1628,7 +1633,8 @@ const Labs = {
     const inv = S.lesson.investigations || [];
     $('labList').innerHTML = inv.map(x => {
       const done = this.ordered[x.id];
-      return `<div class="labItem"><span>${x.name}</span><button data-lab="${x.id}" ${done ? 'disabled' : ''}>${done ? 'تم ✓' : 'اطلب'}</button></div>`;
+      const heavy = /ct|aortogram|ctpa|tee|echo/i.test(x.name || '') || /ct|aortogram|ctpa|tee/i.test(x.id);
+      return `<div class="labItem"><span>${x.name}</span><button data-lab="${x.id}" ${done ? 'disabled' : ''}>${done ? 'تم ✓' : ('اطلب −' + (heavy ? 45 : 20) + 'ث')}</button></div>`;
     }).join('') + (S.labResults || []).map(r => `
       <div class="labResult"><b>${r.name}</b><br>${r.result}
       ${r.image ? `<img src="${r.image}" data-zoom="${r.image}" data-cap="${r.caption || ''}"><div class="zTip">اضغط الصورة للتكبير</div>` : ''}</div>`).join('');
@@ -1643,7 +1649,11 @@ const Labs = {
         image: x.image ? (ASSETS[x.image.src] || x.image.src) : null,
         caption: x.image ? x.image.caption : ''
       });
-      if (S.mode === 'learn' && id !== 'ecg' && id !== 'troponin') S.score -= 2;
+      const heavy = /ct|aortogram|ctpa|tee|echo/i.test(x.name || '') || /ct|aortogram|ctpa|tee/i.test(id);
+      const cost = heavy ? 45 : 20;
+      S.score -= 2;
+      if (S.clockLeft > 0) S.clockLeft = Math.max(0, S.clockLeft - cost);
+      S.wasted = (S.wasted || 0) + cost;
       paintClock();
       this.open();
     }));
@@ -1872,7 +1882,8 @@ function chooseOption(st, key, btn) {
       right: (st.options.find(x => x.verdict === 'best') || {}).label, why: o.explain,
       source: o.source, at: now() });
     store.data.errors.push({ lesson: S.lesson.id, stage: st.id, question: st.question,
-      picked: o.label, why: o.explain, at: now() });
+      picked: o.label, right: (st.options.find(x => x.verdict === 'best') || {}).label,
+      why: o.explain, at: now() });
     store.save();
   }
   S.lastChoice = o.label + ' — ' + (o.verdict === 'best' ? 'صح' : 'غلط');
@@ -2261,7 +2272,8 @@ function openNotebook() {
   const errs = store.data.errors.slice(-40).reverse();
   list.innerHTML = errs.length ? errs.map(e =>
     `<div class="nbItem"><div class="q">${e.question || ''}</div>
-     <div class="m">اخترت: ${e.picked}</div>
+     ${e.picked === 'الوقت خلص' ? '<div class="nbTag">الوقت خلص قبل ما تقرر</div>' : `<div class="m">اخترت: ${e.picked || ''}</div>`}
+     ${e.right ? `<div class="m good">الصح: ${e.right}</div>` : ''}
      <div class="m">${(e.why || '').slice(0, 220)}</div></div>`).join('')
     : '<div style="color:#8fa3b8">مفيش أخطاء محفوظة لحد دلوقتي.</div>';
   $('notebookSheet').classList.remove('hidden');
