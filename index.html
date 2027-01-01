@@ -481,6 +481,24 @@ body{
 .tuActions{display:flex;gap:8px;margin-top:14px}
 .tuActions>*{flex:1}
 
+/* tighter dock so the stage gets the screen */
+#game{padding-top:calc(21vh + env(safe-area-inset-top))}
+#sceneWrap{height:23vh}
+.mentorDock{padding:12px 10px calc(8px + env(safe-area-inset-bottom))}
+.mentorRow{gap:8px;align-items:center}
+.mentorBubble{padding:7px 10px;border-radius:12px}
+.mentorBubble .mentorLine{max-height:52px;font-size:12px;line-height:1.6}
+.avatar.small{width:34px;height:34px;font-size:15px;border-radius:11px}
+.mic{width:38px;height:38px;border-radius:12px}
+.askRow{margin-top:6px}
+.askRow input{padding:9px 11px;font-size:12.5px;border-radius:11px}
+.askRow .iconBtn{width:38px;height:38px;border-radius:11px}
+.askRow2{margin-top:6px;gap:6px}
+.askRow2 .consultBtn{padding:8px 6px;font-size:10.5px;border-radius:11px}
+.dockToggle{font-size:13px;padding:1px 24px;top:0}
+.playArea{min-height:0}
+.vitalsBar .vit .k{font-size:9px}
+
 </style>
 </head>
 <body>
