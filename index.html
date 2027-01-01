@@ -498,6 +498,9 @@ body{
 .dockToggle{font-size:13px;padding:1px 24px;top:0}
 .playArea{min-height:0}
 .vitalsBar .vit .k{font-size:9px}
+.webToggle{width:100%;margin-bottom:10px;background:rgba(20,34,48,.9);border:1px solid rgba(90,140,170,.25);
+  color:var(--ink2);border-radius:11px;padding:9px 11px;font-family:inherit;font-size:12px;font-weight:600}
+.webToggle.on{border-color:rgba(61,214,176,.5);color:#bff5e6;background:rgba(20,60,52,.5)}
 
 </style>
 </head>
@@ -642,6 +645,7 @@ body{
   <div class="overlay hidden" id="consultOverlay">
     <div class="consultBox">
       <h3>اسأل الاستشاري — كل سؤال بيخصم ٥ من الدرجة</h3>
+      <button id="webToggle" class="webToggle">🌐 البحث في الويب: مقفول</button>
       <div class="consultNote" id="consultNote"></div>
       <div id="consultList"></div>
       <div class="askRow consultAskRow">
@@ -758,7 +762,7 @@ const now = () => Date.now();
 /* ---------------- store ---------------- */
 const KEY = 'cpg.v1';
 const store = {
-  data: { settings: { voiceVol: 1, sfxVol: 0.7, ambient: true, mute: false, live: true },
+  data: { settings: { voiceVol: 1, sfxVol: 0.7, ambient: true, mute: false, live: true, webSearch: false },
           errors: [], progress: {}, sessions: [] },
   load() {
     try { const raw = localStorage.getItem(KEY); if (raw) Object.assign(this.data, JSON.parse(raw)); }
@@ -902,6 +906,8 @@ const Mentor = {
       'لو غلط: وقّفه، اشرح الصح بالتفصيل من الكتاب، وارجّعه يحاول.',
       'ممنوع: مجاملة، تحيات طويلة، أو كلام إنك موديل ذكاء اصطناعي.',
       '',
+      'المراجع بالترتيب: (١) كتاب حسام مختار — ده المصدر الأساسي وكل رقم/جرعة منه. (٢) Washington Manual of Medical Therapeutics — مرجع تاني للمراجعة والتأكيد، ولو الرقم مش في حسام مختار قول إنه من واشنطن. لو حاجة مش في الاتنين قول بصراحة إنها مش في النص.',
+      'لو البحث في الويب متاح (الأداة مفتوحة) استخدمه بس للسؤال اللي برّه النص، واذكر إن المعلومة من الويب مش من الكتاب.',
       '=== محتوى الدرس من كتاب حسام مختار (المصدر الوحيد) ===',
       lesson.mentorKnowledge || '',
       '=== نهاية المحتوى ==='
@@ -930,6 +936,7 @@ const Mentor = {
       contents: this.history.concat([{ role: 'user', parts: [{ text: userText }] }]),
       generationConfig: { temperature: 0.6, maxOutputTokens: 900, topP: 0.95 }
     };
+    if (store.data.settings.webSearch) body.tools = [{ google_search: {} }];
     for (const model of CHAT_MODELS) {
       const ctrl = new AbortController();
       const to = setTimeout(() => ctrl.abort(), 15000);
@@ -2016,6 +2023,24 @@ function openJustify() {
   Mentor.say(txt, { force: true });
 }
 
+function bindWebToggle() {
+  const btn = $('webToggle');
+  if (!btn) return;
+  const paint = () => {
+    const on = !!store.data.settings.webSearch;
+    btn.classList.toggle('on', on);
+    btn.textContent = on ? '🌐 البحث في الويب: مفتوح' : '🌐 البحث في الويب: مقفول';
+  };
+  btn.onclick = () => {
+    store.data.settings.webSearch = !store.data.settings.webSearch;
+    store.save(); paint();
+    mentorSay(store.data.settings.webSearch
+      ? 'البحث في الويب اتفعّل. هدور برّه الكتاب لما السؤال يحتاج كده.'
+      : 'البحث في الويب اتقفل. هرد من الكتاب بس.', { force: true });
+  };
+  paint();
+}
+
 function showTimeUp() {
   const st = S.lesson.stages[S.stageIndex] || {};
   const best = (st.options || []).find(o => o.verdict === 'best');
@@ -2244,6 +2269,7 @@ function boot() {
   window.addEventListener('resize', () => Scene.resize());
   renderHome();
   bindSettings();
+  bindWebToggle();
   initMic();
   Mentor.say('أنا عصام. أول ما تبدأ المستوى هكون معاك خطوة بخطوة.', { log: false });
 
