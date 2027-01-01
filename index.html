@@ -1255,7 +1255,7 @@ const Scene = {
       const url = (window.__ASSETS__ && window.__ASSETS__['assets/img/er-corridor.jpg']) || 'assets/img/er-corridor.jpg';
       loader.load(url, (t) => {
         if ('colorSpace' in t && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
-        backMat.map = t; backMat.color = new THREE.Color(0xffffff); backMat.needsUpdate = true;
+        backMat.map = t; backMat.color = new THREE.Color(0x6c7f8c); backMat.roughness = 1; backMat.needsUpdate = true;
       });
     } catch (e) {}
     const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, color: 0xa8c0ce, roughness: 0.85, metalness: 0.02 });
