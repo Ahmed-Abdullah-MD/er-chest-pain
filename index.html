@@ -432,6 +432,55 @@ body{
   border-radius:12px;padding:8px 11px;font-size:11.5px;font-weight:600;text-align:center}
 .heartStrip{background:rgba(10,18,26,.9);border:1px solid rgba(90,140,170,.16);border-radius:14px}
 
+/* ============================================================
+   ROOMIER GAME LAYOUT
+   ============================================================ */
+#game{padding-top:calc(23vh + env(safe-area-inset-top))}
+#sceneWrap{height:25vh}
+.playArea{
+  flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:0 1px 10px;scroll-behavior:smooth
+}
+.stageCard{padding:14px 13px 16px;border-radius:18px}
+.stageTitle{font-size:15.5px}
+.brief{font-size:13.5px;line-height:1.95}
+.question{font-size:14px;line-height:1.75;margin:14px 0 12px}
+.opt{min-height:54px;padding:14px 15px;font-size:13.5px;line-height:1.75}
+.imageBox{margin:10px 0 14px}
+.imageBox img{max-height:44vh;object-fit:contain;border-radius:14px}
+.imgCap{font-size:10.5px;margin-top:6px}
+.heartStrip{padding:4px 8px;margin-bottom:6px;border-radius:12px}
+.heartSvg{width:58px;height:40px}
+.heartLegend{font-size:9px;line-height:1.45}
+.hud{margin-bottom:6px}
+.vitalsBar{margin:4px 0 8px}
+.vit{padding:5px 6px}
+.vit .v{font-size:14px}
+
+/* mentor dock: compact + collapsible */
+.mentorDock{position:relative;margin-top:6px;padding:14px 10px calc(9px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+.dockToggle{position:absolute;top:2px;left:50%;transform:translateX(-50%);
+  background:transparent;border:0;color:#5f7488;font-size:15px;line-height:1;padding:2px 26px}
+.mentorDock.collapsed .askRow,.mentorDock.collapsed .askRow2{display:none}
+.mentorDock.collapsed .mentorBubble .mentorLine{max-height:40px}
+.mentorDock.collapsed .dockToggle{transform:translateX(-50%) rotate(180deg)}
+.mentorBubble .mentorLine{max-height:64px}
+.askRow input{padding:10px 12px}
+.askRow2 .consultBtn{padding:9px 8px;font-size:11px}
+
+/* time-up screen */
+.timeupBox{border-color:#7a5a22;background:linear-gradient(180deg,#151b24,#0c1219);text-align:right;
+  box-shadow:0 18px 60px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.04)}
+.timeupBox .tuHead{font-size:19px;font-weight:800;color:#ffbe72;margin:0 0 12px;text-align:center}
+.timeupBox div{margin-bottom:0}
+.tuRow{margin-bottom:9px;font-size:13.5px;line-height:1.7}
+.tuRow b{display:block;color:#8ba0b4;font-size:10.5px;font-weight:600;margin-bottom:3px;letter-spacing:.3px}
+.tuExp{font-size:12.5px;line-height:1.9;color:#c2d4e4;background:rgba(255,255,255,.035);
+  border:1px solid rgba(90,140,170,.14);border-radius:12px;padding:10px 11px;margin:10px 0 8px}
+.tuSrc{font-size:10.5px;color:#7f97ad}
+.tuActions{display:flex;gap:8px;margin-top:14px}
+.tuActions>*{flex:1}
+
 </style>
 </head>
 <body>
@@ -526,13 +575,14 @@ body{
       <div class="fbBody" id="fbBody"></div>
       <div class="fbSource" id="fbSource"></div>
       <div class="fbActions">
-        <button id="btnJustify" class="ghostBtn">ليه عملت كده؟</button>
+        <button id="btnJustify" class="ghostBtn">اشرح لي ليه</button>
         <button id="btnContinue" class="primaryBtn">كمّل</button>
       </div>
     </div>
   </div>
 
   <div class="mentorDock" id="mentorDock">
+    <button id="dockToggle" class="dockToggle" aria-label="صغّر الشات">⌄</button>
     <div class="mentorRow">
       <div class="avatar small" id="dockAvatar">ع</div>
       <div class="mentorBubble">
@@ -548,6 +598,17 @@ body{
     <div class="askRow2">
       <button id="btnLabs" class="consultBtn labBtn">اطلب فحص +</button>
       <button id="btnConsult" class="consultBtn">اسأل الاستشاري — ٣ أسئلة <span class="cost">−5 لكل سؤال</span></button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="timeupOverlay">
+    <div class="lethalBox timeupBox">
+      <div class="tuHead">الوقت خلص</div>
+      <div id="tuWhy"></div>
+      <div class="tuActions">
+        <button id="btnTuRetry" class="primaryBtn">أعد الجزء من الأول</button>
+        <button id="btnTuNext" class="ghostBtn">اللي بعده</button>
+      </div>
     </div>
   </div>
 
@@ -1642,6 +1703,9 @@ function startStage(i) {
   S.idleTimer = setTimeout(() => { if (!S.answered) mentorSay('بتستنى إيه؟ الوقت بيمشي.', { force: true }); }, 45000);
   mentorSay(st.mentorIntro || '', { force: true });
   if (st.caution && !S.warned[st.id]) { S.warned[st.id] = true; setTimeout(() => mentorSay(st.caution, { force: true }), 6000); }
+  const pa = $('playArea');
+  if (pa) { pa.scrollTop = 0; }
+  if (st.image) setTimeout(() => { const ib = $('imageBox'); if (ib && ib.scrollIntoView) ib.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
 }
 
 function renderOptions(st) {
@@ -1707,7 +1771,7 @@ function startClock(sec) {
         S.stats.timing[1] += 1; S.score -= 8;
         mentorSay('الوقت خلص. في الطوارئ الوقت مش بيستنى حد.', { force: true });
         S.answered = true;
-        showFeedback({ ok: false, head: 'الوقت خلص', body: 'الوقت اللي بتضيّعه في القرار هو عضلة بتضيع. اختار أسرع.', source: '—' });
+        showTimeUp();
       }
     }
   }, 1000);
@@ -1924,22 +1988,33 @@ function openConsult() {
 
 /* ---------------- justify ---------------- */
 function openJustify() {
-  const fb = $('feedback');
-  if ($('justifyBox')) return;
-  const box = document.createElement('div');
-  box.id = 'justifyBox';
-  box.style.cssText = 'display:flex;gap:8px;margin-top:8px';
-  box.innerHTML = '<input id="justifyInput" type="text" placeholder="اكتب تبريرك في جملة…" style="flex:1;background:#0a141f;border:1px solid #1d2c3d;border-radius:12px;padding:10px;color:#e8f0f8;font-family:inherit"><button id="justifySend" class="ghostBtn" style="flex:0 0 auto;padding:10px 14px">ابعت</button>';
-  fb.appendChild(box);
-  $('justifySend').addEventListener('click', async () => {
-    const v = ($('justifyInput').value || '').trim();
-    if (!v) return;
-    const st = S.lesson.stages[S.stageIndex] || {};
-    const reply = await Mentor.ask(S.lesson, 'ده تبريري للقرار: ' + v + '. صحّح التبرير نفسه، مش القرار.',
-      'المرحلة: ' + (st.title || '') + ' | السؤال: ' + (st.question || ''));
-    const out = reply || ((Mentor.reason() || 'مش قادر أرد دلوقتي.') + ' لو النت رجع هسمعك.');
-    Mentor.say(out, { force: true });
-  });
+  const st = S.lesson.stages[S.stageIndex] || {};
+  const best = (st.options || []).find(o => o.verdict === 'best');
+  const picked = (st.options || []).find(o => o.label === S.lastChoice);
+  let txt = '';
+  if (picked && picked.verdict !== 'best' && picked.explain) txt += 'اللي انت اخترته: ' + picked.explain + ' ';
+  if (best) txt += 'وده الصح: ' + best.label + '. ' + (best.explain || '');
+  if (!txt) txt = 'الشرح للجزء ده لسه مش متسجل من الكتاب. اسألني في الخانة تحت وأنا أرد.';
+  Mentor.say(txt, { force: true });
+}
+
+function showTimeUp() {
+  const st = S.lesson.stages[S.stageIndex] || {};
+  const best = (st.options || []).find(o => o.verdict === 'best');
+  const box = $('tuWhy');
+  if (box) {
+    box.innerHTML =
+      '<div class="tuRow"><b>السؤال كان</b><div>' + (st.question || '—') + '</div></div>' +
+      (best ? ('<div class="tuRow"><b>الصح من الكتاب</b><div>' + best.label + '</div></div>') : '') +
+      (best && best.explain ? ('<div class="tuExp">' + best.explain + '</div>') : '') +
+      (st.source ? ('<div class="tuSrc">المصدر: ' + st.source + '</div>') : '');
+  }
+  S.errors.push({ stage: st.id, stageTitle: st.title, question: st.question, picked: 'الوقت خلص',
+    right: (best || {}).label, why: 'الوقت خلص قبل ما تقرر.', source: st.source, at: now() });
+  store.data.errors.push({ lesson: S.lesson.id, stage: st.id, question: st.question,
+    picked: 'الوقت خلص', why: 'الوقت خلص قبل ما تقرر.', at: now() });
+  store.save();
+  $('timeupOverlay').classList.remove('hidden');
 }
 
 /* ---------------- free chat ---------------- */
@@ -2195,6 +2270,19 @@ function boot() {
     S.vitals = Object.assign({}, S.vitalsStart);
     renderVitals();
     startStage(S.stageIndex);
+  });
+  if ($('btnTuRetry')) $('btnTuRetry').addEventListener('click', () => {
+    $('timeupOverlay').classList.add('hidden');
+    S.vitals = Object.assign({}, S.vitalsStart);
+    renderVitals();
+    startStage(S.stageIndex);
+  });
+  if ($('btnTuNext')) $('btnTuNext').addEventListener('click', () => {
+    $('timeupOverlay').classList.add('hidden');
+    nextStage();
+  });
+  if ($('dockToggle')) $('dockToggle').addEventListener('click', () => {
+    $('mentorDock').classList.toggle('collapsed');
   });
   $('askSend').addEventListener('click', () => {
     const v = $('askInput').value.trim();
