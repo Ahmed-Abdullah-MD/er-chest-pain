@@ -614,6 +614,9 @@ body{
 .dbItem{flex-wrap:wrap}
 .dbTxt{flex:1 1 calc(100% - 26px);min-width:0;word-break:break-word}
 .dbSrc{flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbDelta{display:inline-block;margin-inline-start:8px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;vertical-align:middle}
+.fbDelta.up{background:rgba(61,214,176,.18);color:#8ff0d8}
+.fbDelta.down{background:rgba(226,86,74,.18);color:#ffbdb4}
 
 </style>
 </head>
@@ -1931,7 +1934,7 @@ function renderHistory(st) {
       ok: credit >= 0.75, head: early ? ('وقفت التاريخ — جمعت ' + Math.round(credit * 100) + '%') : 'التاريخ الموجّه — تمام',
       body: txt + (S.wasted > 30 ? ' (خصم ٥ لأنك ضيّعت وقت في أسئلة ملهاش لازمة.)' : ''),
       source: 'Chest Pain — Step 2: Criteria of ischemic chest pain; Step 3: focused history',
-      mentor: txt
+      mentor: txt, delta: Math.round(10 * credit) - (S.wasted > 30 ? 5 : 0)
     });
   };
   box.querySelectorAll('.opt').forEach(btn => {
@@ -2033,7 +2036,7 @@ function chooseOption(st, key, btn) {
   showFeedback({
     ok: o.verdict === 'best',
     head: o.verdict === 'best' ? 'قرار صح' : (o.verdict === 'wrong' ? 'قرار غلط' : 'مش الأفضل'),
-    body: o.explain, source: o.source, mentor: o.mentor, stageId: st.id
+    body: o.explain, source: o.source, mentor: o.mentor, stageId: st.id, delta: (o.score || 0)
   });
   if (S.mode === 'learn') {
     const spoken = (VOICES && VOICES[o.explain]) ? o.explain : (o.mentor || '');
@@ -2047,6 +2050,14 @@ function showFeedback(f) {
   const head = $('fbHead');
   head.textContent = f.head;
   head.className = 'fbHead ' + (f.ok ? 'good' : 'bad');
+  const oldD = document.getElementById('fbDelta'); if (oldD) oldD.remove();
+  if (typeof f.delta === 'number' && f.delta !== 0) {
+    const d = document.createElement('span');
+    d.id = 'fbDelta';
+    d.className = 'fbDelta ' + (f.delta > 0 ? 'up' : 'down');
+    d.textContent = (f.delta > 0 ? '+' : '\u2212') + Math.abs(f.delta) + ' نقطة';
+    head.appendChild(d);
+  }
   const full = f.body || '';
   const cut = full.search(/[.؟!]\s/);
   const short = (S.mode === 'exam' || cut < 40) ? full : full.slice(0, cut + 1);
@@ -2702,7 +2713,7 @@ async function submitOrder() {
     ok: allOk,
     head: allOk ? 'الأمر مظبوط' : 'الأمر ناقص',
     body: (allOk ? 'الدوا والاتجاه صح.' : 'ناقصك: ' + hits.filter(h => !h.ok).map(h => h.e.hint).join(' و') + '.') + extra,
-    source: st.source
+    source: st.source, delta: allOk ? 15 : -5
   });
   mentorSay(live || (allOk ? 'تمام. الأمر ماشي.' : 'ناقصك حاجة في الأمر.'), { force: true });
 }
