@@ -572,11 +572,19 @@ body{
 .errItem{margin-top:9px;font-size:12px;line-height:1.7}
 .errRight{color:#8df0d5;font-size:11.5px;margin-top:2px}
 .errWhy{color:#9fb4c7;font-size:11px;margin-top:2px}
+#game{padding-top:calc(21vh + env(safe-area-inset-top))}
+#sceneWrap{height:22vh}
+#sceneCap{position:absolute;bottom:6px;right:10px;left:10px;text-align:center;font-size:9.5px;color:#9fb4c7;
+  text-shadow:0 1px 6px #000;pointer-events:none;opacity:.9}
+#vignette{background:
+  radial-gradient(120% 80% at 50% 8%, rgba(20,60,90,.22), transparent 62%),
+  radial-gradient(100% 100% at 50% 100%, rgba(0,0,0,.7), rgba(0,0,0,.12) 60%)}
+@media (max-height:740px){ #game{padding-top:calc(17vh + env(safe-area-inset-top))} #sceneWrap{height:18vh} }
 
 </style>
 </head>
 <body>
-<div id="sceneWrap"><canvas id="scene"></canvas><div id="vignette"></div></div>
+<div id="sceneWrap"><canvas id="scene"></canvas><div id="vignette"></div><div id="sceneCap">غرفة إنعاش — سرير، مونيتور، إنفينشن، عربة صدمات</div></div>
 
 <div id="openInApp" class="hidden">
   <div class="oiaText">إنت فاتح اللعبة جوه متصفح تيليجرام — المايك مش هيشتغل هنا.</div>
@@ -1185,10 +1193,10 @@ const Scene = {
   camNow: { p: [0, 1.55, 3.7], l: [0, 1.15, -1] },
   focus(kind) {
     const presets = {
-      room:    { p: [0.08, 1.34, 2.05], l: [0.10, 1.05, -1.40] },
-      patient: { p: [0.34, 1.26, 1.05], l: [0.02, 1.00, -1.30] },
-      monitor: { p: [0.92, 1.44, 0.12], l: [1.22, 1.40, -1.08] },
-      wide:    { p: [-0.62, 1.62, 3.15], l: [0.18, 1.02, -1.25] }
+      room:    { p: [0.35, 1.62, 3.05], l: [0.10, 0.95, -1.30] },
+      patient: { p: [0.62, 1.42, 1.95], l: [0.02, 0.95, -1.25] },
+      monitor: { p: [1.05, 1.50, 0.75], l: [1.24, 1.40, -1.05] },
+      wide:    { p: [-0.35, 1.85, 4.10], l: [0.15, 0.95, -1.25] }
     };
     this.camTarget = presets[kind] || presets.room;
   },
@@ -1384,8 +1392,8 @@ const Scene = {
 
     /* ---- patient ---- */
     const pt = new THREE.Group();
-    const skin = new THREE.MeshStandardMaterial({ color: 0xc79a7e, roughness: 0.72 });
-    const gown = new THREE.MeshStandardMaterial({ color: 0x8fb6c4, roughness: 0.9 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0xd8ab8c, roughness: 0.7 });
+    const gown = new THREE.MeshStandardMaterial({ color: 0xcfe3ee, roughness: 0.85 });
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.52, 8, 16), gown);
     torso.rotation.x = Math.PI / 2; torso.position.set(0, 0.94, 0.02); torso.castShadow = true; pt.add(torso);
     const headM = new THREE.Mesh(new THREE.SphereGeometry(0.115, 22, 18), skin);
