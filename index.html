@@ -2165,7 +2165,7 @@ function finishAll() {
       (g.fresh.length ? g.fresh.map(b => '<div class="rwItem badge">' + b.icon + ' ' + b.name + '</div>').join('') : '');
   }
   const rw = $('rewardRow');
-  if (rw) {
+  if (rw && !S.isReview) {
     rw.innerHTML = '<div class="rwItem">+' + g.xp + ' XP</div>' +
       (g.isBest ? '<div class="rwItem best">أحسن نتيجة ليك</div>' : '') +
       '<div class="rwItem">أحسن نتيجة: ' + g.best + '</div>' +
