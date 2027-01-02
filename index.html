@@ -588,6 +588,30 @@ body{
 .mentorBubble .mentorLine{max-height:74px}
 @media (max-height:740px){ #game{padding-top:calc(15vh + env(safe-area-inset-top))} #sceneWrap{height:16vh} }
 
+/* history finish bar + answers */
+.histBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;
+  padding-top:9px;border-top:1px solid rgba(90,140,170,.16);font-size:11px;color:var(--dim)}
+.smallBtn{padding:8px 12px;font-size:12px;border-radius:11px}
+.histAns{font-size:12.5px;color:#a9c6dc;line-height:1.7;padding:6px 4px}
+.qCost{color:#7f97ad;font-size:11px}
+
+/* report: scorecard, trend, debrief */
+.rg.acc{border-color:rgba(61,214,176,.4)}
+.trendBox{background:rgba(12,22,32,.9);border:1px solid rgba(90,140,170,.18);border-radius:14px;
+  padding:10px 12px;margin:10px 0}
+.trHead{font-size:11px;color:var(--dim);margin-bottom:4px}
+.trSvg{width:100%;height:46px;display:block}
+.trNums{font-size:10.5px;color:#8fa3b8;margin-top:2px;font-family:"Rubik",monospace}
+.debrief{background:rgba(12,22,32,.9);border:1px solid rgba(90,140,170,.18);border-radius:14px;padding:10px 12px;margin:10px 0}
+.dbHead{font-size:11.5px;color:var(--dim);margin-bottom:8px}
+.dbItem{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(90,140,170,.1);font-size:11.5px;line-height:1.6}
+.dbItem:last-child{border-bottom:0}
+.dbNum{flex:0 0 18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:10px;background:rgba(90,140,170,.18);color:#cfe0ee}
+.dbItem.ok .dbNum{background:rgba(61,214,176,.22);color:#bff5e6}
+.dbItem.bad .dbNum{background:rgba(226,86,74,.22);color:#ffc9c0}
+.dbTxt{flex:1;min-width:0;color:#cfdceb}
+.dbSrc{flex:0 0 100%;font-size:10px;color:#6f8496;margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -774,6 +798,8 @@ body{
   <div class="bigScore" id="bigScore">0</div>
   <div class="rewardRow" id="rewardRow"></div>
   <div class="reportGrid" id="reportGrid"></div>
+  <div class="trendBox" id="trend"></div>
+  <div class="debrief" id="debrief"></div>
   <div class="reportErrors" id="reportErrors"></div>
   <div class="reportActions">
     <button id="btnAgain" class="primaryBtn">العب تاني</button>
@@ -1785,7 +1811,7 @@ function startLesson(id, mode) {
   S.vitals = Object.assign({}, lesson.patient.vitals);
   S.vitals.stemi = (lesson.id === 'chest-pain');
   S.stats = { diagnosis: [0, 0], doses: [0, 0], timing: [0, 0], sequence: [0, 0] };
-  S.errors = []; S.nightIndex = -1; S.usedConsult = 0; S.transcript = []; S.reviewQueue = null; S.reviewPos = 0; S.isReview = false;
+  S.errors = []; S.nightIndex = -1; S.usedConsult = 0; S.transcript = []; S.reviewQueue = null; S.reviewPos = 0; S.isReview = false; S.trend = []; S.debrief = [];
   S.labResults = []; Labs.ordered = {};
   Mentor.history = [];
   show('game');
@@ -1850,6 +1876,7 @@ function startStage(i) {
   const focusMap = { arrival: 'room', history: 'patient', ecg: 'monitor', 'first-aid': 'patient',
     reperfusion: 'room', 'no-cath': 'room', response: 'monitor', 'rv-infarct': 'patient',
     ongoing: 'patient', order: 'patient' };
+  (S.trend || (S.trend = [])).push({ id: st.id, hr: S.vitals.hr, sbp: S.vitals.sbp, spo2: S.vitals.spo2 });
   Scene.focus(focusMap[st.id] || 'room');
   startClock(st.clock || 120);
   S.idleTimer = setTimeout(() => { if (!S.answered) mentorSay('بتستنى إيه؟ الوقت بيمشي.', { force: true }); }, 45000);
@@ -1871,8 +1898,39 @@ function renderOptions(st) {
 
 function renderHistory(st) {
   const box = $('options');
+  const need = st.needed || 4;
+  const keysAsked = () => st.questions.filter(x => x.key && S.asked[x.id]).length;
   box.innerHTML = st.questions.map(q =>
-    `<button class="opt" data-q="${q.id}">${q.text} <span style="color:#7f97ad;font-size:11px">−${q.cost}s</span></button>`).join('');
+    `<button class="opt" data-q="${q.id}">${q.text} <span class="qCost">−${q.cost}ث</span></button>`).join('') +
+    `<div class="histBar"><span id="histCount">سألت 0 من ${need} أسئلة مطلوبة</span>` +
+    `<button id="histDone" class="primaryBtn smallBtn">خلصت — شخّص</button></div>`;
+  const paint = () => {
+    const el = $('histCount');
+    if (el) el.textContent = 'سألت ' + keysAsked() + ' من ' + need + ' أسئلة مطلوبة' +
+      (S.wasted > 30 ? ' — ضيّعت وقت (−٥)' : '');
+  };
+  const finish = (early) => {
+    if (S.answered) return;
+    S.answered = true;
+    if (S.clockTimer) clearInterval(S.clockTimer);
+    const askedKeys = keysAsked();
+    const credit = Math.max(0, Math.min(1, askedKeys / need));
+    S.stats.diagnosis[0] += credit; S.stats.diagnosis[1] += 1;
+    S.score += Math.round(10 * credit);
+    if (S.wasted > 30) S.score -= 5;
+    const askedQ = st.questions.filter(q => q.key && S.asked[q.id]);
+    const missedQ = st.questions.filter(q => q.key && !S.asked[q.id]);
+    const findings = askedQ.map(q => (q.answer || '').split('—')[0].replace(/[«»]/g, '').trim()).join(' • ');
+    const txt = findings
+      ? ('اللي جمعته من المريض: ' + findings + (missedQ.length ? (' — وفاتك ' + missedQ.length + ' سؤال مهم.') : ' — وده كفاية للتشخيص.'))
+      : 'لسه ماسألتش حاجة. في الطوارئ التاريخ الموجّه بيوفر وقت — اسأل عن البداية والشكل والانتشار والأعراض.';
+    showFeedback({
+      ok: credit >= 0.75, head: early ? ('وقفت التاريخ — جمعت ' + Math.round(credit * 100) + '%') : 'التاريخ الموجّه — تمام',
+      body: txt + (S.wasted > 30 ? ' (خصم ٥ لأنك ضيّعت وقت في أسئلة ملهاش لازمة.)' : ''),
+      source: 'Chest Pain — Step 2: Criteria of ischemic chest pain; Step 3: focused history',
+      mentor: txt
+    });
+  };
   box.querySelectorAll('.opt').forEach(btn => {
     btn.addEventListener('click', () => {
       if (S.answered) return;
@@ -1884,29 +1942,17 @@ function renderHistory(st) {
       btn.style.opacity = '.6';
       S.clockLeft = Math.max(1, S.clockLeft - q.cost);
       const ans = document.createElement('div');
-      ans.style.cssText = 'font-size:12.5px;color:#a9c6dc;line-height:1.7;padding:6px 4px';
+      ans.className = 'histAns';
       ans.textContent = q.answer;
       btn.insertAdjacentElement('afterend', ans);
-      const keys = st.questions.filter(x => x.key && S.asked[x.id]).length;
-      if (!q.key) { S.wasted += q.cost; }
-      if (keys >= (st.needed || 4)) {
-        S.answered = true;
-        S.stats.diagnosis[0] += 1; S.stats.diagnosis[1] += 1;
-        if (S.wasted > 30) S.score -= 5;
-        const askedQ = st.questions.filter(q => q.key && S.asked[q.id]);
-        const missedQ = st.questions.filter(q => q.key && !S.asked[q.id]);
-        const findings = askedQ.map(q => (q.answer || '').split('—')[0].replace(/[«»]/g, '').trim()).join(' • ');
-        const txt = 'اللي جمعته من المريض: ' + findings +
-          (missedQ.length ? (' — وفاتك ' + missedQ.length + ' سؤال مهم من أسئلة التاريخ.') : ' — وده كفاية للتشخيص.');
-        showFeedback({
-          ok: true, head: 'التاريخ الموجّه — تمام',
-          body: txt + (S.wasted > 30 ? ' بس ضيّعت وقت في أسئلة ملهاش لازمة (−٥).' : ''),
-          source: 'Chest Pain — Step 2: Criteria of ischemic chest pain; Step 3: focused history',
-          mentor: txt
-        });
-      }
+      if (!q.key) S.wasted += q.cost;
+      paint();
+      if (keysAsked() >= need) finish(false);
     });
   });
+  const doneBtn = $('histDone');
+  if (doneBtn) doneBtn.addEventListener('click', () => finish(true));
+  paint();
 }
 
 function startClock(sec) {
@@ -1972,6 +2018,7 @@ function chooseOption(st, key, btn) {
   applyVitals(o.vitals);
   paintClock();
 
+  (S.debrief || (S.debrief = [])).push({ stage: st.title, picked: o.label, verdict: o.verdict, source: o.source || st.source || '' });
   if (o.lethal) {
     Audio2.flatline();
     $('lethalWhy').textContent = o.explain;
@@ -2178,6 +2225,42 @@ function finishAll() {
     return `<div class="rg"><div class="k">${label}</div><div class="v">${c}/${t}</div>
       <div class="bar"><i style="width:${pct}%"></i></div></div>`;
   }).join('') || '<div class="rg"><div class="k">مفيش محاور متسجلة في الجولة دي</div></div>';
+  // scorecard + trend + debrief
+  const acc = totalAx ? Math.round(right / totalAx * 100) : 0;
+  const sc = document.createElement('div');
+  const grid = $('reportGrid');
+  if (grid && totalAx) {
+    const accEl = document.createElement('div');
+    accEl.className = 'rg acc';
+    accEl.innerHTML = '<div class="k">دقة القرارات</div><div class="v">' + acc + '%</div><div class="bar"><i style="width:' + acc + '%"></i></div>';
+    grid.appendChild(accEl);
+  }
+  const tr = $('trend');
+  if (tr) {
+    const pts = (S.trend || []);
+    if (pts.length > 1) {
+      const w = 300, h = 54;
+      const maxHr = Math.max.apply(null, pts.map(p => p.hr)) || 1;
+      const path = pts.map((p, i) => {
+        const x = (i / (pts.length - 1)) * w;
+        const y = h - (p.hr / maxHr) * (h - 6) - 3;
+        return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }).join(' ');
+      const labels = pts.map(p => p.hr).join(' → ');
+      tr.innerHTML = '<div class="trHead">نبض المريض على مدار المراحل</div>' +
+        '<svg viewBox="0 0 ' + w + ' ' + h + '" class="trSvg"><path d="' + path + '" fill="none" stroke="#3dd6b0" stroke-width="2"/></svg>' +
+        '<div class="trNums">' + labels + '</div>';
+    } else { tr.innerHTML = ''; }
+  }
+  const db = $('debrief');
+  if (db) {
+    const items = (S.debrief || []);
+    db.innerHTML = items.length ? ('<div class="dbHead">تايم لاين القرارات</div>' + items.map((d, i) =>
+      '<div class="dbItem ' + (d.verdict === 'best' ? 'ok' : 'bad') + '">' +
+      '<span class="dbNum">' + (i + 1) + '</span>' +
+      '<span class="dbTxt"><b>' + d.stage + '</b> — ' + d.picked + '</span>' +
+      (d.source ? '<span class="dbSrc">' + d.source + '</span>' : '') + '</div>').join('')) : '';
+  }
   if (S.mode === 'exam' && S.examLog.length) {
     $('reportErrors').innerHTML = '<b>مراجعة الامتحان:</b><br>' + S.examLog.map((e, i) =>
       `<div style="margin-top:8px">${i + 1}. ${e.ok ? '✓' : '✗'} ${e.head}${e.source ? ' — <span style="color:#7f97ad">' + e.source + '</span>' : ''}</div>`).join('');
