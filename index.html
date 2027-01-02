@@ -617,6 +617,7 @@ body{
 .fbDelta{display:inline-block;margin-inline-start:8px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;vertical-align:middle}
 .fbDelta.up{background:rgba(61,214,176,.18);color:#8ff0d8}
 .fbDelta.down{background:rgba(226,86,74,.18);color:#ffbdb4}
+.opt,.fbBody,.dbTxt,.histAns,.fbSource{unicode-bidi:plaintext}
 
 </style>
 </head>
@@ -1813,9 +1814,9 @@ function mentorSay(text, opts) {
 /* wrap Latin runs as LTR isolates so mixed Arabic/Latin lines keep their order */
 function escHtml(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function mix(s){
-  const t = escHtml(s);
-  return t.replace(/[A-Za-z][A-Za-z0-9 \u00B0%.,+\-\/\u2013\u2014():]*[A-Za-z0-9%\u00B0)]/g,
-    m => '<bdi dir="ltr">' + m + '</bdi>');
+  /* direction is handled by CSS unicode-bidi:plaintext on these blocks,
+     so mixed Arabic/Latin lines follow their first strong character */
+  return escHtml(s);
 }
 
 function startLesson(id, mode) {
