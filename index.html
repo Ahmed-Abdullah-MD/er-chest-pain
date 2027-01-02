@@ -580,6 +580,8 @@ body{
   radial-gradient(120% 80% at 50% 8%, rgba(20,60,90,.22), transparent 62%),
   radial-gradient(100% 100% at 50% 100%, rgba(0,0,0,.7), rgba(0,0,0,.12) 60%)}
 @media (max-height:740px){ #game{padding-top:calc(17vh + env(safe-area-inset-top))} #sceneWrap{height:18vh} }
+.reviewBtn{border-color:rgba(226,150,60,.4);color:#f5d3a3;background:rgba(60,40,18,.5)}
+.reviewBtn.hidden{display:none}
 
 </style>
 </head>
@@ -631,6 +633,7 @@ body{
   <div class="lessonList" id="lessonList"></div>
 
   <div class="homeFoot">
+    <button id="btnReview" class="ghostBtn reviewBtn hidden">راجع أخطاءك <span id="reviewCount">0</span></button>
     <button id="btnNotebook" class="ghostBtn">دفتر الأخطاء <span id="errCount">0</span></button>
     <button id="btnExport" class="ghostBtn">صدّر سجل اليوم</button>
   </div>
@@ -1777,7 +1780,7 @@ function startLesson(id, mode) {
   S.vitals = Object.assign({}, lesson.patient.vitals);
   S.vitals.stemi = (lesson.id === 'chest-pain');
   S.stats = { diagnosis: [0, 0], doses: [0, 0], timing: [0, 0], sequence: [0, 0] };
-  S.errors = []; S.nightIndex = -1; S.usedConsult = 0; S.transcript = [];
+  S.errors = []; S.nightIndex = -1; S.usedConsult = 0; S.transcript = []; S.reviewQueue = null; S.reviewPos = 0;
   S.labResults = []; Labs.ordered = {};
   Mentor.history = [];
   show('game');
@@ -2013,6 +2016,12 @@ function showFeedback(f) {
 
 function nextStage() {
   const lesson = S.lesson;
+  if (S.reviewQueue && S.reviewQueue.length) {
+    if (S.reviewPos + 1 < S.reviewQueue.length) { S.reviewPos++; startStage(S.reviewQueue[S.reviewPos]); return; }
+    S.reviewQueue = null;
+    finishAll();
+    return;
+  }
   if (S.nightIndex >= 0) { nightNext(); return; }
   if (S.stageIndex + 1 >= lesson.stages.length) { startNightshift(); return; }
   startStage(S.stageIndex + 1);
@@ -2068,6 +2077,30 @@ function renderNight() {
 function nightNext() { S.nightIndex++; renderNight(); }
 
 /* ---------------- finish ---------------- */
+/* ---------------- review mistakes ---------------- */
+function startReview() {
+  const lesson = LESSONS['chest-pain'];
+  if (!lesson) return;
+  const ids = [...new Set((store.data.errors || []).filter(e => e.lesson === 'chest-pain' && e.stage).map(e => e.stage))];
+  const q = ids.map(id => lesson.stages.findIndex(st => st.id === id)).filter(i => i >= 0);
+  if (!q.length) return;
+  S.lesson = lesson; S.mode = 'learn'; S.score = 0;
+  S.vitals = Object.assign({}, lesson.patient.vitals);
+  S.stats = { diagnosis: [0, 0], doses: [0, 0], timing: [0, 0], sequence: [0, 0] };
+  S.errors = []; S.nightIndex = -1; S.usedConsult = 0; S.transcript = [];
+  S.labResults = []; Labs.ordered = {};
+  Mentor.history = [];
+  S.reviewQueue = q; S.reviewPos = 0;
+  show('game');
+  document.body.classList.toggle('exam', false);
+  $('mentorDock').classList.remove('hidden');
+  $('btnHint').classList.remove('hidden');
+  $('hudTitle').textContent = 'مراجعة أخطاءك — ' + q.length + ' مرحلة';
+  renderVitals();
+  mentorSay('مراجعة سريعة على اللي غلطت فيه بس. ' + q.length + ' مرحلة.', { force: true });
+  startStage(q[0]);
+}
+
 /* ---------------- gamification ---------------- */
 const BADGES = [
   { id: 'first', name: 'أول حالة', desc: 'خلّصت حالة كاملة', icon: '🎯', test: c => c.done >= 1 },
@@ -2447,6 +2480,12 @@ function renderHome() {
   box.querySelectorAll('[data-lesson]').forEach(b =>
     b.addEventListener('click', () => startLesson(b.getAttribute('data-lesson'), S.mode)));
   $('errCount').textContent = store.data.errors.length;
+  const rv = $('btnReview'), rc = $('reviewCount');
+  if (rv) {
+    const n = [...new Set((store.data.errors || []).filter(e => e.lesson === 'chest-pain' && e.stage).map(e => e.stage))].length;
+    rv.classList.toggle('hidden', n === 0);
+    if (rc) rc.textContent = n;
+  }
 }
 
 /* ---------------- wiring ---------------- */
@@ -2472,6 +2511,7 @@ function boot() {
   setupOpenInApp();
   $('btnCloseSettings').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
   $('btnNotebook').addEventListener('click', openNotebook);
+  if ($('btnReview')) $('btnReview').addEventListener('click', startReview);
   $('btnCloseNotebook').addEventListener('click', () => $('notebookSheet').classList.add('hidden'));
   $('btnExport').addEventListener('click', exportLog);
   $('btnHome').addEventListener('click', () => { if (S.clockTimer) clearInterval(S.clockTimer); Audio2.stopMonitor(); Audio2.alarm(false); show('home'); renderHome(); });
