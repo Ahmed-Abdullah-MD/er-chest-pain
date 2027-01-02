@@ -1810,6 +1810,14 @@ function mentorSay(text, opts) {
 }
 
 /* ---------------- game flow ---------------- */
+/* wrap Latin runs as LTR isolates so mixed Arabic/Latin lines keep their order */
+function escHtml(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function mix(s){
+  const t = escHtml(s);
+  return t.replace(/[A-Za-z][A-Za-z0-9 \u00B0%.,+\-\/\u2013\u2014():]*[A-Za-z0-9%\u00B0)]/g,
+    m => '<bdi dir="ltr">' + m + '</bdi>');
+}
+
 function startLesson(id, mode) {
   const lesson = LESSONS[id];
   if (!lesson) return;
@@ -1896,7 +1904,7 @@ function startStage(i) {
 function renderOptions(st) {
   const box = $('options');
   box.innerHTML = st.options.map(o =>
-    `<button class="opt" data-key="${o.key}">${o.label}</button>`).join('');
+    `<button class="opt" data-key="${o.key}">${mix(o.label)}</button>`).join('');
   box.querySelectorAll('.opt').forEach(btn => {
     btn.addEventListener('click', () => chooseOption(st, btn.getAttribute('data-key'), btn));
   });
@@ -2062,15 +2070,15 @@ function showFeedback(f) {
   const cut = full.search(/[.؟!]\s/);
   const short = (S.mode === 'exam' || cut < 40) ? full : full.slice(0, cut + 1);
   const rest = cut >= 40 ? full.slice(cut + 1).trim() : '';
-  $('fbBody').textContent = S.mode === 'exam' ? '' : short;
+  $('fbBody').innerHTML = S.mode === 'exam' ? '' : mix(short);
   $('fbSource').textContent = f.source ? 'المصدر: ' + f.source : '';
   const old = document.getElementById('moreBtn'); if (old) old.remove();
   if (rest && S.mode !== 'exam') {
     const b = document.createElement('button');
     b.id = 'moreBtn'; b.className = 'detailBtn'; b.textContent = 'التفاصيل من الكتاب ▾';
     b.onclick = () => {
-      if (b.dataset.open) { $('fbBody').textContent = short; b.textContent = 'التفاصيل من الكتاب ▾'; delete b.dataset.open; }
-      else { $('fbBody').textContent = short + ' ' + rest; b.textContent = 'أقل ▴'; b.dataset.open = '1'; }
+      if (b.dataset.open) { $('fbBody').innerHTML = mix(short); b.textContent = 'التفاصيل من الكتاب ▾'; delete b.dataset.open; }
+      else { $('fbBody').innerHTML = mix(short + ' ' + rest); b.textContent = 'أقل ▴'; b.dataset.open = '1'; }
     };
     $('fbBody').insertAdjacentElement('afterend', b);
   }
@@ -2123,7 +2131,7 @@ function renderNight() {
     $('stageImage').onclick = () => Zoom.open($('stageImage').src, c.image.caption || '');
   } else { $('imageBox').classList.add('hidden'); }
   const box = $('options');
-  box.innerHTML = c.options.map(o => `<button class="opt" data-key="${o.key}">${o.label}</button>`).join('');
+  box.innerHTML = c.options.map(o => `<button class="opt" data-key="${o.key}">${mix(o.label)}</button>`).join('');
   box.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
     if (S.answered) return;
     S.answered = true;
